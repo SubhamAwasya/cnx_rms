@@ -1,0 +1,55 @@
+.table-loader{
+  width: 100%;
+  height: 100vh;
+  padding: 10px;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  /* background-color: #000; */
+}
+
+.table-loader-alphabet {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 150px; /* Keeps it within the table content */
+  }
+  
+  .chip {
+    width: 40px;
+    height: 40px;
+    background: radial-gradient(circle, #14b87b, #0f8b5f); /* Green theme */
+    border-radius: 50%;
+    border: 2px solid #fff;
+    position: relative;
+    animation: spin 1.2s linear infinite;
+  }
+  
+  .chip-inner {
+    width: 70%;
+    height: 70%;
+    background: #000;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #14b87b;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  

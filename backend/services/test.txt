@@ -1,0 +1,18 @@
+import cron from "node-cron";
+import { syncMaharashtraRMS } from "./services/maharashtraRmsService.js";
+
+cron.schedule("0 6 * * *", async () => {
+
+  console.log("Running Maharashtra RMS sync");
+
+  await syncMaharashtraRMS();
+
+});
+
+
+
+
+
+
+
+

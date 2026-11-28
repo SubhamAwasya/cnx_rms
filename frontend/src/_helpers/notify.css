@@ -1,0 +1,10 @@
+.blue-toast {
+  background-color: #1261c4 !important;
+  color: white !important;
+  min-height: auto !important;
+}
+.red-toast {
+  background-color: #d24f45 !important;
+  color: white !important;
+  min-height: auto !important;
+}

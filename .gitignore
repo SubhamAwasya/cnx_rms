@@ -1,0 +1,39 @@
+# Node
+node_modules/
+npm-debug.log
+yarn.lock
+package-lock.json
+
+# Environment
+.env
+.env.local
+.env*.local
+
+# IDE
+.vscode/
+.idea/
+
+# Build
+build/
+dist/
+client/build/
+
+# MongoDB
+data/
+*.db
+
+# OS
+.DS_Store
+
+
+# Logs
+logs/
+backend/logs/
+backend/logs*
+*.log
+*.log.gz
+*-audit.json
+
+# Runtime uploads & stray files
+backend/uploads/
+backend/node

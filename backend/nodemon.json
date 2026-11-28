@@ -1,0 +1,19 @@
+{
+    "watch": [
+       ".trigger-nodemon",
+      "controllers",
+      "models",
+      "routes",
+      "middlewares",
+      "services",
+      "server.js"
+    ],
+    "ext": "js,json",
+    "ignore": [
+      "node_modules/",
+      "*.test.js"
+    ],
+    "env": {
+      "NODE_ENV": "development"
+    }
+  }

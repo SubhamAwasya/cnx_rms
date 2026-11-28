@@ -1,0 +1,154 @@
+/* 
+.customer-register-page {
+  min-height: 100vh;
+  background: #0f172a;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+
+.customer-card {
+  width: 100%;
+  max-width: 560px;
+  background: #020617;
+  padding: 28px;
+  border-radius: 12px;
+  border: 1px solid #1e293b;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+}
+
+
+.customer-card h2 {
+  text-align: center;
+  margin-bottom: 22px;
+  color: #e5e7eb;
+  font-weight: 600;
+}
+
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+
+.customer-card input[type="text"],
+.customer-card input[type="email"],
+.customer-card input[type="password"] {
+  width: 100%;
+  padding: 11px 12px;
+  background: #020617;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  color: #f8fafc;
+  outline: none;
+}
+
+.customer-card input::placeholder {
+  color: #94a3b8;
+}
+
+.customer-card input:focus {
+  border-color: #22c55e;
+}
+
+
+.customer-card input[type="file"] {
+  width: 100%;
+  padding: 10px;
+  background: #020617;
+  border: 1px dashed #334155;
+  border-radius: 8px;
+  color: #e5e7eb;
+  cursor: pointer;
+}
+
+.customer-card input[type="file"]::-webkit-file-upload-button {
+  background: linear-gradient(135deg, #22c55e, #15803d);
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  margin-right: 10px;
+}
+
+.customer-card input[type="file"]::-webkit-file-upload-button:hover {
+  background: linear-gradient(135deg, #16a34a, #14532d);
+}
+
+
+.file-hint {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.grid .full {
+  grid-column: span 2;
+}
+
+
+.config {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #e5e7eb;
+}
+
+.config input {
+  accent-color: #22c55e;
+}
+
+
+.customer-card button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  background: linear-gradient(135deg, #22c55e, #15803d);
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.customer-card button:hover {
+  background: linear-gradient(135deg, #16a34a, #14532d);
+}
+
+.customer-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+.message {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.message.success {
+  color: #22c55e;
+}
+
+.message.error {
+  color: #ef4444;
+}
+
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .grid .full {
+    grid-column: span 1;
+  }
+} */

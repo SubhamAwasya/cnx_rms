@@ -1,0 +1,152 @@
+.admin_sidebar {
+    width: 300px;
+    height: 100%;
+    transition: all 0.5s;
+    max-height: calc(100% - 60px);
+    position: fixed;
+    left: 0;
+    top: 60px;
+    z-index: 100;
+    border-radius: 10px;
+}
+.admin_accordian {
+    height: 100%;
+    background: #111314;
+    overflow: auto;
+    padding: 10px;
+    padding-bottom: 80px;
+    border-right: 1px solid #212426;
+}
+.admin_accordian .accordion-button {
+    transition: all 0.4s;
+    padding: 0;
+}
+.admin_accordian .accordion-header.Nomenu .accordion-button::after {
+    display: none;
+}
+.admin_accordian .accordion-header .accordion-button:not(.collapsed)::after {
+    filter: brightness(100);
+}
+.admin_accordian .accordion-header .accordion-button {
+    background-color: transparent;
+    padding: 6px 10px;
+}
+.admin_accordian .accordion-header.Nomenu .accordion-button {
+    padding: 0;
+    background-color: transparent;
+}
+.admin_accordian .accordion-button:focus {
+    box-shadow: unset;
+}
+.admin_accordian .hasmenu .accordion-button:not(.collapsed) {
+    background-color: var(--themeColor);
+}
+.admin_accordian .accordion-button:not(.collapsed) {
+    background-color: rgb(25 26 94 / 70%);
+    box-shadow: unset;
+    color: #fff;
+}
+.admin_accordian .accordion-button .svgIcon {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.admin_accordian .hasmenu .accordion-button:not(.collapsed) svg polygon,
+.admin_accordian .hasmenu .accordion-button:not(.collapsed) svg path {
+    fill: #fff;
+}
+.admin_accordian .accordion-collapse {
+    background: #000;
+    transition: all 0.5s;
+    padding: 5px 0;
+}
+.admin_accordian .accordion-button,
+.admin_accordian .accordion-button a {
+    color: #fff;
+    display: flex;
+    border-radius: 0 !important;
+    font-size: 15px;
+    font-weight: 500;
+    align-items: center;
+    gap: 10px;
+    text-transform: capitalize;
+}
+.admin_accordian .accordion-button a {
+    padding: 6px 10px;
+    width: 100%;
+}
+.admin_accordian .accordion-item {
+    margin-bottom: 5px;
+    border: unset;
+    border-radius: 5px;
+    overflow: hidden;
+    background-color: transparent;
+}
+.admin_accordian .accordion-button a.active {
+    background-color: var(--themeColor);
+    color: #fff;
+}
+.admin_accordian .accordion-button a.active svg circle,
+.admin_accordian .accordion-button a.active svg path {
+    fill: #fff;
+}
+.admin_accordian .accordion-body {
+    padding: 0;
+    margin-left: 35px;
+}
+.admin_accordian .accordion-body ul li a:hover {
+    background-color: #11a17f;
+}
+.admin_accordian .accordion-body ul li a {
+    padding: 5px 10px;
+    border-radius: 5px 0 0 5px;
+    display: block;
+    margin: 3px 0;
+    text-transform: capitalize;
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+    max-width: 280px;
+}
+.admin_accordian .accordion-body a .badge,
+.admin_accordian .accordion-button a .badge {
+    color: #fff !important;
+    padding-bottom: 2px;
+}
+.admin_accordian .accordion-body ul li a.active {
+    background: rgb(12 60 49);
+    color: #00cf9e;
+}
+.admin_accordian .accordion-button::after {
+    background-size: 15px;
+    width: 15px;
+    filter: invert(1);
+    height: 15px;
+}
+body.sidebar_toggle .admin_sidebar {
+    left: -100%;
+}
+@media (max-width:1199px) {
+    body.sidebar_toggle .admin_sidebar {
+        left: 0px;
+    }
+    .admin_sidebar {
+        width: 270px;
+        left: -100%;
+    }
+    .admin_accordian .accordion-button,
+    .admin_accordian .accordion-button a {
+        font-size: 14px;
+    }
+    .admin_accordian .accordion-button .svgIcon {
+        width: 26px;
+    }
+}
+@media (max-width:575px) {
+    .admin_sidebar {
+        top: 70px;
+        max-height: calc(100% - 80px);
+    }
+}
