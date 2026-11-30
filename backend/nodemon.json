@@ -5,7 +5,6 @@
       "models",
       "routes",
       "middlewares",
-      "services",
       "server.js"
     ],
     "ext": "js,json",

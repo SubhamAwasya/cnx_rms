@@ -2348,7 +2348,7 @@ const DevicesPage = () => {
                   "IMEI",
                   "Status",
                   "Serial No",
-                  "Mobile Number",
+                  // "Mobile Number",
                   "Sim Number",
                   "Last HeartBeat",
                 ].map((h) => (
@@ -2526,7 +2526,7 @@ const DevicesPage = () => {
                     </TableCell>
 
                     <TableCell>{row?.serialNo || "-"}</TableCell>
-                    <TableCell>{row.mobileNumber}</TableCell>
+                    {/* <TableCell>{row.mobileNumber}</TableCell> */}
                     <TableCell>{row.simNumber}</TableCell>
                     <TableCell>
                       {row?.lastData?.TIMESTAMP || row.lastHeartbeat}

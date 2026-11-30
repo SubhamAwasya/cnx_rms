@@ -5127,7 +5127,7 @@ export default class MQTTConsumer {
     //   config: `iiot-1/standalonesolarpump/${imei}/config/pub`
     // };
 
-      const topics = {
+    const topics = {
       heartbeat: `rtsg-1/ongridrooftop/${imei}/heartbeat/pub`,
       data: `rtsg-1/ongridrooftop/${imei}/data/pub`,
       onDemand: `rtsg-1/ongridrooftop/${imei}/ondemand/pub`,
@@ -5207,6 +5207,12 @@ export default class MQTTConsumer {
 
   // Dispatch message to all registered handlers
   dispatchMessage(topic, payload) {
+    console.log("\n========== MQTT MESSAGE RECEIVED ==========");
+    console.log("MQTT TOPIC:", topic);
+    console.log("PAYLOAD TYPE:", typeof payload);
+    console.log("COMPLETE MQTT PAYLOAD:");
+    console.log(JSON.stringify(payload, null, 2));
+    console.log("===========================================\n");
     if (this.topicHandlers.has(topic)) {
       const handlers = this.topicHandlers.get(topic);
       for (const handler of handlers) {
@@ -5358,6 +5364,15 @@ export default class MQTTConsumer {
 
   async handleOnDemandData(topic, payload) {
     try {
+      console.log("\n========== ON DEMAND DATA ==========");
+      console.log("TOPIC:", topic);
+      console.log("DEVICE IMEI:", this.extractImeiFromTopic(topic));
+
+      console.log("RAW MQTT DATA:");
+      console.log(JSON.stringify(payload, null, 2));
+
+      console.log("PAYLOAD IMEI:", payload?.IMEI);
+      console.log("====================================");
       const imei = this.extractImeiFromTopic(topic);
       if (!payload || payload.IMEI !== imei) return;
 
@@ -5368,6 +5383,7 @@ export default class MQTTConsumer {
 
       // Convert to the format expected by frontend
       // on demand data fram
+
       const formattedData = {
         vd: parseInt(payload.VD),
         timestamp: payload.TIMESTAMP,
@@ -5380,9 +5396,13 @@ export default class MQTTConsumer {
         imei: payload.IMEI,
         asn31: payload.ASN_31,
         ist: payload.IST,
-        dcv1: payload.DCV1,
-        dci1: payload.DCI1,
-        dckw1: payload.DCKW1,
+
+        // PV DATA
+        dcv1: parseFloat(payload.DCV1),
+        dci1: parseFloat(payload.DCI1),
+        dckw1: parseFloat(payload.DCKW1),
+
+        // ENERGY DATA
         vn: parseFloat(payload.VN),
         i: parseFloat(payload.I),
         pow: parseFloat(payload.POW),
@@ -5396,21 +5416,59 @@ export default class MQTTConsumer {
         apow: parseFloat(payload.APOW),
         rpow: parseFloat(payload.RPOW),
 
+        // FAULT DATA
         ft1: parseFloat(payload.FT1),
         ft2: parseFloat(payload.FT2),
         ft3: parseFloat(payload.FT3),
         ft4: parseFloat(payload.FT4),
         ft5: parseFloat(payload.FT5),
 
-        // CNX portal fields
+        // MONTHLY ENERGY
         cmgenen: parseFloat(payload.CMGENEN),
+
+        // GRID DATA - IMPORTANT FIX
         cgridvol: parseFloat(payload.CGRIDVOL),
         cgridcur: parseFloat(payload.CGRIDCUR),
         cgridpow: parseFloat(payload.CGRIDPOW),
         cgridfreq: parseFloat(payload.CGRIDFREQ),
 
-        data: { ...payload, location: loc ?? null },
+        // COMPLETE RAW PAYLOAD
+        data: {
+          ...payload,
+          location: loc ?? null
+        }
       };
+
+      console.log("FINAL WEBSOCKET FORMATTED DATA:", formattedData);
+
+      this.wsService.broadcast('pump-data', formattedData);
+
+
+      console.log("\n========== WEBSOCKET OUTGOING ==========");
+
+      console.log("EVENT NAME:", "pump-data");
+
+      console.log("WEBSOCKET COMPLETE DATA:");
+      console.log(JSON.stringify(formattedData, null, 2));
+
+      console.log("PV POWER:", formattedData.dckw1);
+      console.log("PV VOLTAGE:", formattedData.dcv1);
+      console.log("PV CURRENT:", formattedData.dci1);
+
+      console.log("TODAY ENERGY:", formattedData.tkwh);
+      console.log("LIFETIME ENERGY:", formattedData.lkwh);
+
+      console.log("GRID POWER:", formattedData.cgridpow);
+      console.log("GRID VOLTAGE:", formattedData.cgridvol);
+      console.log("GRID CURRENT:", formattedData.cgridcur);
+      console.log("GRID FREQUENCY:", formattedData.cgridfreq);
+
+      console.log("INVERTER TEMP:", formattedData.temp);
+      console.log("========================================\n");
+
+      this.wsService.broadcast('pump-data', formattedData);
+
+      console.log("WEBSOCKET BROADCAST EXECUTED");
 
       // Broadcast to WebSocket clients
       this.wsService.broadcast('pump-data', formattedData);
@@ -5507,39 +5565,39 @@ export default class MQTTConsumer {
       try {
         const historyDoc = new PumpHistoryDataModel({
           payload: payload,
-        vd: safeNumber(payload.VD),
-        timestamp: payload.TIMESTAMP,
-        maxIndex: safeNumber(payload.MAXINDEX),
-        index: safeNumber(payload.INDEX),
-        load: safeNumber(payload.LOAD),
-        stInterval: safeNumber(payload.STINTERVAL),
-        msgId: payload.MSGID,
-        date: payload.DATE,
-        imei: payload.IMEI,
-        asn31: payload.ASN_31,
-        ist: payload.IST,
-        dcv1: payload.DCV1,
-        dci1: payload.DCI1,
-        dckw1: payload.DCKW1,
-        vn: safeNumber(payload.VN),
-        i: safeNumber(payload.I),
-        pow: safeNumber(payload.POW),
-        tkwh: safeNumber(payload.TKWH),
-        ton: safeNumber(payload.TON),
-        lkwh: safeNumber(payload.LKWH),
-        lon: safeNumber(payload.LON),
-        temp: safeNumber(payload.TEMP),
-        freq: safeNumber(payload.FREQ),
-        pf: safeNumber(payload.PF),
-        apow: safeNumber(payload.APOW),
-        rpow: safeNumber(payload.RPOW),
+          vd: safeNumber(payload.VD),
+          timestamp: payload.TIMESTAMP,
+          maxIndex: safeNumber(payload.MAXINDEX),
+          index: safeNumber(payload.INDEX),
+          load: safeNumber(payload.LOAD),
+          stInterval: safeNumber(payload.STINTERVAL),
+          msgId: payload.MSGID,
+          date: payload.DATE,
+          imei: payload.IMEI,
+          asn31: payload.ASN_31,
+          ist: payload.IST,
+          dcv1: payload.DCV1,
+          dci1: payload.DCI1,
+          dckw1: payload.DCKW1,
+          vn: safeNumber(payload.VN),
+          i: safeNumber(payload.I),
+          pow: safeNumber(payload.POW),
+          tkwh: safeNumber(payload.TKWH),
+          ton: safeNumber(payload.TON),
+          lkwh: safeNumber(payload.LKWH),
+          lon: safeNumber(payload.LON),
+          temp: safeNumber(payload.TEMP),
+          freq: safeNumber(payload.FREQ),
+          pf: safeNumber(payload.PF),
+          apow: safeNumber(payload.APOW),
+          rpow: safeNumber(payload.RPOW),
 
-        ft1: safeNumber(payload.FT1),
-        ft2: safeNumber(payload.FT2),
-        ft3: safeNumber(payload.FT3),
-        ft4: safeNumber(payload.FT4),
-        ft5: safeNumber(payload.FT5),
-          
+          ft1: safeNumber(payload.FT1),
+          ft2: safeNumber(payload.FT2),
+          ft3: safeNumber(payload.FT3),
+          ft4: safeNumber(payload.FT4),
+          ft5: safeNumber(payload.FT5),
+
           location: loc
             ? {
               type: 'Point',

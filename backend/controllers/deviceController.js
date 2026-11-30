@@ -3169,9 +3169,7 @@ export const getDashboardSummary = async (req, res) => {
     const total = devices.length;
 
     // 5 hours threshold
-    // CHANGE reset time to 5 houre
-    // const ONLINE_THRESHOLD = 5 * 60 * 60 * 1000;
-    const ONLINE_THRESHOLD = 10000;
+    const ONLINE_THRESHOLD = 5 * 60 * 60 * 1000;
 
     const now = Date.now();
 

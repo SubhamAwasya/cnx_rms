@@ -4,29 +4,22 @@ import mqtt from 'mqtt';
 // const MQTT_BROKER_URL = 'mqtt://localhost:1883'; // Replace with your MQTT broker URL
 const MQTT_BROKER_URL = 'mqtt://localhost:1883'; // Replace with your MQTT broker URL
 // Replace with your MQTT broker URL
+// const IMEI = '92394783949481752'; // Fixed IMEI
 const IMEI = '861409073760310'; // Fixed IMEI
 const HEARTBEAT_INTERVAL_MS = 5000; // Send heartbeat every 5 seconds
 const DATA_INTERVAL_MS = 2000; // Send data every 10 seconds
 
 // Topics
-
-// rtsg-1/ongridrooftop/861409073760310/data/pub
-const HEARTBEAT_TOPIC = `rtsg-1/ongridrooftop/${IMEI}/heartbeat/pub`;
-// const HEARTBEAT_TOPIC = `iiot-1/standalonesolarpump/${IMEI}/heartbeat/pub`;
-const ONDEMAND_TOPIC = `rtsg-1/ongridrooftop/${IMEI}/ondemand/pub`;
-const DATA_TOPIC = `rtsg-1/ongridrooftop/${IMEI}/data/pub`;
+const HEARTBEAT_TOPIC = `iiot-1/standalonesolarpump/${IMEI}/heartbeat/pub`;
+const DATA_TOPIC = `iiot-1/standalonesolarpump/${IMEI}/data/pub`;
 
 // Initialize toggle states
 let onlineToggle = false;
 let loadToggle = false;
-let currentFaultCode = 0;
+let currentFaultCode = 1;
 
-// Fault codes (0 = No Fault, plus bitmask fault codes)
-const FAULT_CODES = [
-  0, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024,
-  2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144,
-  524288, 1048576, 2097152
-];
+// Fault codes to cycle through
+const FAULT_CODES = [ 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024];
 let faultCodeIndex = 0;
 
 // Connect to MQTT broker
@@ -40,19 +33,18 @@ const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + mi
 
 const getCurrentTimestamp = () => {
   const now = new Date();
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  return now.toISOString().replace('T', ' ').substring(0, 19);
 };
 
 // Generate heartbeat payload
 const getHeartbeatPayload = () => {
   // Toggle ONLINE status between 0 and 1
   onlineToggle = !onlineToggle;
-  const onlineValue = 1;
+  const onlineValue = onlineToggle ? 1 : 0;
   
   // Toggle LOAD status between 0 and 1
   loadToggle = !loadToggle;
-  const loadValue = 1;
+  const loadValue = loadToggle ? 1 : 0;
 
   return {
     "VD": 0,
@@ -90,53 +82,50 @@ const getHeartbeatPayload = () => {
   };
 };
 
-// Generate TI Inverter data payload (VD: 5)
-const generateDataPayload = () => {
+// Generate data payload with fault code
+const generateDataPayload = (faultCode = 0) => {
   const now = new Date();
-  const dcv1 = Number(randomBetween(200, 450));
-  const dci1 = Number(randomBetween(1, 15));
-  const dckw1 = Number(((dcv1 * dci1) / 1000).toFixed(2));
-  const vn = Number(randomBetween(215, 245));
-  const curr = Number(randomBetween(1, 15));
-  const pow = Number(((vn * curr) / 1000).toFixed(2));
-
+  
   return {
-    "VD": 5,
+    "VD": randomInt(0, 1).toString(),
     "TIMESTAMP": getCurrentTimestamp(),
-    "MAXINDEX": 1440,
-    "INDEX": randomInt(1, 1440),
-    "LOAD": 1,
-    "STINTERVAL": 1,
-    "MSGID": IMEI,
+    "MAXINDEX": 720,
+    "INDEX": randomInt(1, 720),
+    "LOAD": randomInt(0, 100).toString(),
+    "STINTERVAL": 2,
+    "MSGID": "",
     "DATE": parseInt(now.toISOString().slice(2, 10).replace(/-/g, '')),
     "IMEI": IMEI,
-    "ASN_31": "N00000000000",
-    "IST": "1.00",
-    "DCV1": dcv1,
-    "DCI1": dci1,
-    "DCKW1": dckw1,
-    "VN": vn,
-    "I": curr,
-    "POW": pow,
-    "TKWH": Number(randomBetween(0, 50)),
-    "TON": Number(randomBetween(0, 12)),
-    "LKWH": Number(randomBetween(100, 5000)),
-    "LON": Number(randomBetween(100, 5000)),
-    "TEMP": Number(randomBetween(25, 55)),
-    "FREQ": Number(randomBetween(49.8, 50.2)),
-    "PF": Number(randomBetween(0.95, 1.0)),
-    "APOW": pow,
-    "RPOW": Number(randomBetween(0, 1)),
-    "FT1": 1,
-    "FT2": 2,
-    "FT3": 3,
-    "FT4": 4,
-    "FT5": FAULT_CODES[randomInt(0, FAULT_CODES.length - 1)],
-    "CMGENEN": Number(randomBetween(50, 1000)),
-    "CGRIDVOL": vn,
-    "CGRIDCUR": curr,
-    "CGRIDPOW": pow,
-    "CGRIDFREQ": Number(randomBetween(49.8, 50.2))
+    "ASN_11": "00-0000-0-00-00-00-0",
+    "POTP": randomInt(100000, 999999).toString(),
+    "COTP": randomInt(100000, 999999).toString(),
+    "PRUNST1": randomInt(0, 1).toString(),
+    "POPFREQ1": randomBetween(45, 55),
+    "POPI1": randomBetween(0, 10),
+    "POPV1": randomBetween(200, 250),
+    "POPKW1": randomBetween(0, 50),
+    "PDC1V1": randomBetween(200, 250),
+    "PDC1I1": randomBetween(0, 10),
+    "PDKWH1": randomBetween(0, 1000),
+    "PTOTKWH1": randomBetween(0, 10000),
+    "POPFLW1": randomBetween(0, 100),
+    "POPDWD1": randomBetween(0, 100),
+    "POPTOTWD1": randomBetween(0, 1000, 6),
+    "PDHR1": randomBetween(0, 24),
+    "PTOTHR1": randomBetween(0, 10000),
+    "CLAT": randomBetween(18.59, 18.60, 6),
+    "CLONG": randomBetween(73.73, 73.74, 6),
+    "CMAINVER": "0.00",
+    "CNXVER": "1.00",
+    "CRPM": randomBetween(0, 3000),
+    "FAULTCODE": faultCode,
+    "SINVTEMP": randomBetween(20, 50),
+    "CHSTEMP": randomBetween(20, 50),
+    "CSIGSTR": randomBetween(5, 20),
+    "CGRIDVOLT": randomBetween(200, 250),
+    "CGRIDCURR": randomBetween(0, 10),
+    "SDN_11": "00-0000-0-00-00-00-0",
+    "REMARK": faultCode > 0 ? `Fault code ${faultCode} simulated` : "Normal operation"
   };
 };
 
@@ -159,22 +148,26 @@ const publishHeartbeat = () => {
   });
 };
 
-// Function to publish TI Inverter data frame
+// Function to publish data with current fault code
 const publishData = () => {
-  const dataPayload = generateDataPayload();
-
-  client.publish(ONDEMAND_TOPIC, JSON.stringify(dataPayload), { qos: 1 });
+  // Cycle through fault codes
+  currentFaultCode = FAULT_CODES[faultCodeIndex];
+  faultCodeIndex = (faultCodeIndex + 1) % FAULT_CODES.length;
+  console.log("currentFaultCode--->",currentFaultCode);
+  
+  const dataPayload = generateDataPayload(currentFaultCode);
+  
   client.publish(DATA_TOPIC, JSON.stringify(dataPayload), { qos: 1 }, (err) => {
     if (err) {
       console.error('Data publish error:', err);
     } else {
       console.log('==================================');
-      console.log('Published TI Inverter DATA payload:');
+      console.log('Published DATA payload:');
       console.log(`IMEI: ${dataPayload.IMEI}, TIMESTAMP: ${dataPayload.TIMESTAMP}`);
-      console.log(`VD: ${dataPayload.VD}, IST: ${dataPayload.IST}, FREQ: ${dataPayload.FREQ} Hz`);
-      console.log(`DC: ${dataPayload.DCV1} V, ${dataPayload.DCI1} A, ${dataPayload.DCKW1} kW`);
-      console.log(`AC: ${dataPayload.VN} V, ${dataPayload.I} A, POW: ${dataPayload.POW} kW`);
-      console.log(`Energy: Today ${dataPayload.TKWH} kWh, Lifetime ${dataPayload.LKWH} kWh`);
+      console.log(`FAULT CODE: ${dataPayload.FAULTCODE}, REMARK: ${dataPayload.REMARK}`);
+      console.log(`Power: ${dataPayload.POPKW1} kW, Voltage: ${dataPayload.POPV1} V`);
+      console.log(`Flow: ${dataPayload.POPFLW1}, RPM: ${dataPayload.CRPM}`);
+      console.log(`Location: ${dataPayload.CLAT}, ${dataPayload.CLONG}`);
       console.log('==================================');
     }
   });
