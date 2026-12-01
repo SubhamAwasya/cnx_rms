@@ -35,7 +35,7 @@ export const KEYS = {
   gridKw: "POW", // active grid power (kW)
   todayKwh: "TKWH", // today generated energy (kWh)
   totalKwh: "LKWH", // lifetime generated energy (kWh)
-  load: "LOAD", // 1 = Live, 0 = Offline
+  ist: "IST", // non-zero = Live, 0 = Offline
   fault5: "FT5", // Fault Code 5
   sigstr: "sigstr",
 };
@@ -44,7 +44,7 @@ export const KEYS = {
 const WS_TYPE = "pump-data";
 // is se zyada purana timestamp => device offline
 
-const OFFLINE_MINUTES = 1;
+const OFFLINE_MINUTES = 30;
 // chart ka visible time range (TodayChart mein 6 se 19)
 const CHART_H0 = 6;
 const CHART_H1 = 19;
@@ -198,15 +198,6 @@ export const useInverterData = (imei: string | null): InverterData => {
     startRealtime();
 
     const handler = (msg: any) => {
-      if (msg.type === "device-status") {
-        if (String(msg?.data?.imei) !== String(imei)) return;
-        if (msg?.data?.load !== undefined) {
-          setRaw((prev) => ({ ...prev, LOAD: msg.data.load, load: msg.data.load }));
-        }
-        if (msg?.data?.timestamp) setTs(msg.data.timestamp);
-        return;
-      }
-
       if (msg.type !== WS_TYPE) return;
 
       const wsImei =
@@ -237,13 +228,13 @@ export const useInverterData = (imei: string | null): InverterData => {
 
   /* ---------- final InverterData ---------- */
   return useMemo<InverterData>(() => {
-    const rawLoad = readKey(raw, KEYS.load);
-    const hasLoad =
-      rawLoad !== undefined &&
-      rawLoad !== null &&
-      String(rawLoad).trim() !== "" &&
-      Number(rawLoad) !== 0;
-    const online = hasLoad && !isOffline(ts);
+    const rawIst = readKey(raw, KEYS.ist);
+    const hasIst =
+      rawIst !== undefined &&
+      rawIst !== null &&
+      String(rawIst).trim() !== "" &&
+      Number(rawIst) !== 0;
+    const online = hasIst && !isOffline(ts);
     // offline ho to flows band (0)
     const v = (key: string) => (online ? toNum(readKey(raw, key)) : 0);
 

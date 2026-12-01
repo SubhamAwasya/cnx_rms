@@ -1,4 +1,5 @@
 import mqtt from 'mqtt';
+import chalk from 'chalk';
 
 // ==========================================
 // 1. SIMULATOR CONFIGURATION (Edit Here)
@@ -196,18 +197,22 @@ const generateDataPayload = () => {
 // ==========================================
 const client = mqtt.connect(CONFIG.brokerUrl);
 
+const fmt = (val, width = 6) => Number(val).toFixed(2).padStart(width, ' ');
+
 const publishHeartbeat = () => {
   const payload = getHeartbeatPayload();
 
   client.publish(TOPICS.heartbeat, JSON.stringify(payload), { qos: 1 }, (err) => {
     if (err) {
-      console.error('Heartbeat publish error:', err);
+      console.error(chalk.red('[HEARTBEAT ERROR]'), err.message || err);
       return;
     }
-    console.log('----------------------------------');
-    console.log('Published HEARTBEAT:', payload.IMEI, payload.TIMESTAMP);
-    console.log(`ONLINE: ${payload.ONLINE}, LOAD: ${payload.LOAD}, RSSI: ${payload.RSSI}`);
-    console.log('----------------------------------');
+    const time = payload.TIMESTAMP.slice(11);
+    const onlineTag = payload.ONLINE ? chalk.green('ONLINE:1') : chalk.red('ONLINE:0');
+    const loadTag = payload.LOAD ? chalk.green('LOAD:1') : chalk.yellow('LOAD:0');
+    console.log(
+      `${chalk.cyan('● HEARTBEAT')} ${chalk.gray(time)} | ${onlineTag} ${loadTag} | RSSI ${payload.RSSI} | (${payload.LAT}, ${payload.LONG})\n`
+    );
   });
 };
 
@@ -218,36 +223,44 @@ const publishData = () => {
   client.publish(TOPICS.ondemand, raw, { qos: 1 });
   client.publish(TOPICS.data, raw, { qos: 1 }, (err) => {
     if (err) {
-      console.error('Data publish error:', err);
+      console.error(chalk.red('[DATA ERROR]'), err.message || err);
       return;
     }
-    console.log('==================================');
-    console.log('Published TI Inverter DATA:', payload.IMEI, payload.TIMESTAMP);
-    console.log(`LOAD: ${payload.LOAD}, FT5: ${payload.FT5}, TEMP: ${payload.TEMP}°C`);
-    console.log(`PV: ${payload.DCV1}V / ${payload.DCI1}A / ${payload.DCKW1}kW`);
-    console.log(`Grid: ${payload.CGRIDVOL}V / ${payload.CGRIDCUR}A / ${payload.CGRIDPOW}kW / ${payload.CGRIDFREQ}Hz`);
-    console.log('==================================');
+    const time = payload.TIMESTAMP.slice(11);
+    const faultTag = payload.FT5
+      ? chalk.bgRed.white(` FT5:${payload.FT5} `)
+      : chalk.green('FT5:0');
+    const istTag = Number(payload.IST) ? chalk.green(`IST:${payload.IST}`) : chalk.yellow(`IST:${payload.IST}`);
+
+    console.log(`${chalk.magenta('◆ DATA')} ${chalk.gray(time)} | ${istTag} | LOAD:${payload.LOAD} | ${faultTag} | TEMP:${fmt(payload.TEMP, 5)}°C`);
+    console.log(`  ${chalk.gray('├─')} ${chalk.yellow('PV    :')} ${fmt(payload.DCV1)} V | ${fmt(payload.DCI1, 5)} A | ${fmt(payload.DCKW1, 5)} kW`);
+    console.log(`  ${chalk.gray('├─')} ${chalk.blue('Grid  :')} ${fmt(payload.CGRIDVOL)} V | ${fmt(payload.CGRIDCUR, 5)} A | ${fmt(payload.CGRIDPOW, 5)} kW | ${fmt(payload.CGRIDFREQ, 5)} Hz`);
+    console.log(`  ${chalk.gray('└─')} ${chalk.green('Energy:')} Today ${fmt(payload.TKWH, 5)} | Mon ${fmt(payload.CMGENEN, 6)} | Total ${fmt(payload.LKWH, 7)} kWh\n`);
   });
 };
 
 const startSimulator = () => {
   client.on('connect', () => {
-    console.log('Connected to MQTT broker:', CONFIG.brokerUrl);
-    console.log('IMEI:', CONFIG.imei);
-    console.log('Topics:', TOPICS);
-    console.log('Starting simulation...\n');
+    console.log(chalk.bold.cyan('\n┌─── Grid Tie Simulator Started ───'));
+    console.log(chalk.cyan('│'), chalk.gray('Broker   :'), CONFIG.brokerUrl);
+    console.log(chalk.cyan('│'), chalk.gray('IMEI     :'), chalk.bold(CONFIG.imei));
+    console.log(chalk.cyan('│'), chalk.gray('Intervals:'), `Heartbeat ${CONFIG.intervals.heartbeatMs}ms | Data ${CONFIG.intervals.dataMs}ms`);
+    console.log(chalk.cyan('│'), chalk.gray('Heartbeat:'), TOPICS.heartbeat);
+    console.log(chalk.cyan('│'), chalk.gray('OnDemand :'), TOPICS.ondemand);
+    console.log(chalk.cyan('│'), chalk.gray('Data     :'), TOPICS.data);
+    console.log(chalk.bold.cyan('└──────────────────────────────────\n'));
 
     publishData();
     setInterval(publishHeartbeat, CONFIG.intervals.heartbeatMs);
     setInterval(publishData, CONFIG.intervals.dataMs);
   });
 
-  client.on('error', (err) => console.error('MQTT connection error:', err));
-  client.on('close', () => console.log('Disconnected from MQTT broker'));
+  client.on('error', (err) => console.error(chalk.red('[MQTT ERROR]'), err.message || err));
+  client.on('close', () => console.log(chalk.yellow('[MQTT] Disconnected from broker')));
 };
 
 process.on('SIGINT', () => {
-  console.log('\nStopping simulator...');
+  console.log(chalk.yellow('\n[SIMULATOR] Stopping...'));
   client.end();
   process.exit(0);
 });
