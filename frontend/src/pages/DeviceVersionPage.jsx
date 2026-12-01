@@ -43,7 +43,7 @@ export default function DeviceVersionPage() {
         latestVersion: "",
     });
 
-    const baseURL = "https://rms.castnx.com/api/device-version";
+    const baseURL = `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8003/api"}/device-version`;
 
     /* ---------- FETCH ---------- */
     const fetchData = async () => {

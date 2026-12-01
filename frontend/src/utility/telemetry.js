@@ -3,10 +3,10 @@
 
 
 export const API_ENDPOINT =
-  "http://128.185.150.51:8003/api/telemetry/generate";
+  `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8003/api"}/telemetry/generate`;
 
 export const API_DISPLAY_ENDPOINT =
-  "http://128.185.150.51:8003/api/telemetry/generate";
+  `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8003/api"}/telemetry/generate`;
 
 export const INITIAL_FORM_VALUES = {
   imei: "",

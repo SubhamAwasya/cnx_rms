@@ -1,5 +1,6 @@
+import 'dotenv/config';
 import mqtt from 'mqtt';
-const client = mqtt.connect('mqtt://localhost:1883'); // Replace with your MQTT broker URL
+const client = mqtt.connect(process.env.EMQX_URL || 'mqtt://localhost:1883'); // Replace with your MQTT broker URL
 // const client = mqtt.connect('mqtt://128.185.150.50:1883'); // Replace with your MQTT broker URL
 
 // Configuration

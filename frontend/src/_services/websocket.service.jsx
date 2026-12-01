@@ -410,7 +410,7 @@ class WebSocketService {
     const isDev = import.meta.env.VITE_APP_DEVSERVER === 'true';
     const devWsHost = import.meta.env.VITE_DEV_WS_HOST || 'ws://128.185.150.51:3003';
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = isDev ? `${devWsHost}/ws` : `${protocol}//${window.location.host}/ws`;
+    const wsUrl = import.meta.env.VITE_WS_URL || (isDev ? `${devWsHost}/ws` : `${protocol}//${window.location.host}/ws`);
 
     // Clear any existing connection
     this.cleanup();

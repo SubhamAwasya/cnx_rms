@@ -16,9 +16,7 @@ import ManageHistoryIcon from '@mui/icons-material/ManageHistory';
 const PumpHistoryData = () => {
   const token = localStorage.getItem('authToken');
 
-  const baseURL = import.meta.env.VITE_APP_DEVSERVER === 'true'
-    ? 'http://128.185.150.51:8003/api'
-    : 'http://localhost:8003/api';
+  const baseURL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8003/api');
   const tableHeaders = [
     { field: 'index', headerName: 'S.No', width: 'fit-content', color: '#e5ff00ff', icon: <FilterList /> },
 

@@ -1,7 +1,8 @@
+import "dotenv/config";
 import mqtt from "mqtt";
 
 // Configuration
-const MQTT_BROKER_URL = 'mqtt://localhost:1883';
+const MQTT_BROKER_URL = process.env.EMQX_URL || 'mqtt://localhost:1883';
 // const MQTT_BROKER_URL = 'mqtt://127.0.0.1:1883';
 // const MQTT_BROKER_URL = 'mqtt://128.185.150.50:1883';
 const IMEI = '861409073760192';

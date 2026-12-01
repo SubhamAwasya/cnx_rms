@@ -47,7 +47,7 @@ const ExcelUploadTPS = () => {
       formData.append("file", file);
 
       await axios.post(
-        "http://128.185.150.51:8003/api/excel/upload",
+        `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8003/api"}/excel/upload`,
         formData,
         {
           headers: {
@@ -73,7 +73,7 @@ const ExcelUploadTPS = () => {
     const fetchStats = async () => {
       try {
         const res = await axios.get(
-          "http://128.185.150.51:8003/api/excel/stats"
+          `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8003/api"}/excel/stats`
         );
         setStats(res.data?.data || {});
       } catch (err) {

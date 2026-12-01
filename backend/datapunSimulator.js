@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import mqtt from 'mqtt';
 import chalk from 'chalk';
 
@@ -5,7 +6,7 @@ import chalk from 'chalk';
 // 1. SIMULATOR CONFIGURATION (Edit Here)
 // ==========================================
 const CONFIG = {
-  brokerUrl: 'mqtt://localhost:1883',
+  brokerUrl: process.env.EMQX_URL || 'mqtt://localhost:1883',
   imei: '861409073760310',
   serialNo: 'N00000000000',
 

@@ -15,9 +15,7 @@ const LoginPage = ({ setToken, setRole }) => {
   const navigate = useNavigate();
 
   const baseURL =
-    import.meta.env.VITE_APP_DEVSERVER === "true"
-      ? "http://128.185.150.51:8003/api"
-      : "http://localhost:8003/api";
+    (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8003/api');
 
   const handleSubmit = async (e) => {
     e.preventDefault();

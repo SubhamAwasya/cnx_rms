@@ -1,6 +1,7 @@
 import { AppState } from 'react-native';
 
-const WS_URL = 'ws://128.185.150.51:8003/ws';
+const WS_URL =
+  process.env.EXPO_PUBLIC_WS_URL || "ws://128.185.150.51:8003/ws";
 
 let ws: WebSocket | null = null;
 let reconnectTimer: any = null;

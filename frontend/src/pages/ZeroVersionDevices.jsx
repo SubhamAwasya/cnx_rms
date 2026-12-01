@@ -33,9 +33,7 @@ export default function ZeroVersionDevices() {
     const token = localStorage.getItem("authToken");
 
     const baseURL =
-        import.meta.env.VITE_APP_DEVSERVER === "true"
-            ? "https://rms.castnx.com/api"
-            : "http://localhost:8003/api";
+        (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8003/api');
 
     const fetchData = async () => {
         setLoading(true);

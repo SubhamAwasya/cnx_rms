@@ -18,9 +18,7 @@ import SyncProblemIcon from '@mui/icons-material/SyncProblem';
 const FaultyDevicesPage = () => {
   const token = localStorage.getItem('authToken');
 
-  const baseURL = import.meta.env.VITE_APP_DEVSERVER === 'true'
-    ? 'http://128.185.150.51:8003/api'
-    : 'http://localhost:8003/api';
+  const baseURL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8003/api');
   const { enqueueSnackbar } = useSnackbar();
   const [faultyData, setFaultyData] = useState([]);
   const [imei, setImei] = useState('');

@@ -29,7 +29,7 @@ import RouteIcon from '@mui/icons-material/Route';
 
 export default function PortalData() {
 
-  const baseURL = "http://128.185.150.51:8003/api";
+  const baseURL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8003/api");
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);

@@ -109,9 +109,7 @@ const DeviceParameters = () => {
     'Stg3 Fr Th': 'CSTG3FRTH',
   };
 
-  const baseURL = import.meta.env.VITE_APP_DEVSERVER === 'true'
-    ? 'http://128.185.150.51:8003/api'
-    : 'http://localhost:8003/api';
+  const baseURL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8003/api');
 
   // State management
   const [state, setState] = React.useState({

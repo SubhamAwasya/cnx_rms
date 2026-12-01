@@ -229,9 +229,7 @@ const markerIcons = {
 const Dashboard = () => {
   const token = localStorage.getItem('authToken');
 
-  const baseURL = import.meta.env.VITE_APP_DEVSERVER === 'true'
-    ? 'http://128.185.150.51:8003/api'
-    : 'http://localhost:8003/api';
+  const baseURL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8003/api');
   const [searchTerm, setSearchTerm] = useState('');
   const [pumpData, setPumpData] = useState({})
   const [selectedDevice, setSelectedDevice] = useState(null);

@@ -50,7 +50,7 @@
 //     //         const token = localStorage.getItem("authToken");
 
 //     //         const res = await axios.get(
-//     //             `https://rms.castnx.com/api/mobile/last-history/${imei}`,
+//     //             `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8003/api"}/mobile/last-history/${imei}`,
 //     //             {
 //     //                 headers: {
 //     //                     Authorization: `Bearer ${token}`,
@@ -75,7 +75,7 @@
 //             const token = localStorage.getItem("authToken");
 
 //             const res = await axios.get(
-//                 `https://rms.castnx.com/api/mobile/last-history/${imei}`,
+//                 `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8003/api"}/mobile/last-history/${imei}`,
 //                 {
 //                     headers: {
 //                         Authorization: `Bearer ${token}`,
@@ -106,7 +106,7 @@
 //             try {
 //                 const token = localStorage.getItem("authToken");
 //                 const res = await axios.get(
-//                     "https://rms.castnx.com/api/devices",
+//                     `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8003/api"}/devices`,
 //                     { headers: { Authorization: `Bearer ${token}` } }
 //                 );
 
@@ -585,7 +585,7 @@ const OtaManagement = () => {
             const token = localStorage.getItem("authToken");
 
             const res = await axios.get(
-                `https://rms.castnx.com/api/mobile/last-history/${imei}`,
+                `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8003/api"}/mobile/last-history/${imei}`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
@@ -614,7 +614,7 @@ const OtaManagement = () => {
             try {
                 const token = localStorage.getItem("authToken");
                 const res = await axios.get(
-                    "https://rms.castnx.com/api/devices",
+                    `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8003/api"}/devices`,
                     { headers: { Authorization: `Bearer ${token}` } }
                 );
 

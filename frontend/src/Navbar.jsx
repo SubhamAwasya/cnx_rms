@@ -88,12 +88,12 @@ const Navbar = ({ open, onClose }) => {
 
     if (role === "customeruser" && customerId) {
       try {
-        const res = await fetch("http://128.185.150.51:8003/api/customers/basic-list");
+        const res = await fetch(`${import.meta.env.VITE_API_BASE_URL || "http://localhost:8003/api"}/customers/basic-list`);
         const json = await res.json();
         const customer = json.data?.find(c => c.customerId === customerId);
 
         if (customer?.logo) {
-          setLogoSrc(`http://128.185.150.51:8003/${customer.logo.replace(/\\/g, "/")}`);
+          setLogoSrc(`${import.meta.env.VITE_FILE_BASE_URL || "http://localhost:8003"}/${customer.logo.replace(/\\/g, "/")}`);
         } else {
           setLogoSrc(silverLogo);
         }

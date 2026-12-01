@@ -39,7 +39,7 @@ const Header = ({ onLogout, onMenuClick }) => {
       if (role === "customeruser" && customerId) {
         try {
           const res = await axios.get(
-            "http://128.185.150.51:8003/api/customers/basic-list"
+            `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8003/api"}/customers/basic-list`
           );
 
           const customers = res.data?.data || [];
@@ -49,7 +49,7 @@ const Header = ({ onLogout, onMenuClick }) => {
 
           if (matched?.logo) {
             setLogoSrc(
-              `http://128.185.150.51:8003/${matched.logo.replace(/\\/g, "/")}`
+              `${import.meta.env.VITE_FILE_BASE_URL || "http://localhost:8003"}/${matched.logo.replace(/\\/g, "/")}`
             );
           } else {
             setLogoSrc(silverLogo);

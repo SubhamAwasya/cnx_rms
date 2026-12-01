@@ -61,7 +61,7 @@ export default function AdminUserForm({ onClose, editData }) {
         if (!formData.adminType) return alert("Select Admin Type");
 
         await axios.post(
-          "http://128.185.150.51:8003/api/admin/create",
+          `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8003/api"}/admin/create`,
           formData,
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -69,7 +69,7 @@ export default function AdminUserForm({ onClose, editData }) {
         alert("Admin created successfully");
       } else {
         await axios.put(
-          `http://128.185.150.51:8003/api/admin/${editData._id}`,
+          `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8003/api"}/admin/${editData._id}`,
           {
             firstName: formData.firstName,
             lastName: formData.lastName,

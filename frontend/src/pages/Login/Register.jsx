@@ -20,9 +20,7 @@ const RegisterPage = () => {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const baseURL = import.meta.env.VITE_APP_DEVSERVER === 'true' 
-    ? 'http://128.185.150.51:8003/api' 
-    : 'http://localhost:8003/api';
+  const baseURL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8003/api');
   const navigate = useNavigate();
 
   const roleOptions = [

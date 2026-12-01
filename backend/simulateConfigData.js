@@ -1,6 +1,7 @@
+import "dotenv/config";
 import mqtt from "mqtt";
 
-const MQTT_BROKER = 'mqtt://localhost:1883';
+const MQTT_BROKER = process.env.EMQX_URL || 'mqtt://localhost:1883';
 const PUB_TOPIC = 'iiot-1/standalonesolarpump/861409073760192/config/pub';
 const SUB_TOPIC = 'iiot-1/standalonesolarpump/861409073760192/config/sub';
 

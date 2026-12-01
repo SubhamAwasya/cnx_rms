@@ -102,9 +102,9 @@ export function APICALLS(config, callback) {
   // Use Vite env to detect dev server mode
   const isDevServer = import.meta.env.VITE_APP_DEVSERVER === 'true';
   // If you want to override dev host, set VITE_DEV_API_HOST in .env
-  const devHost = import.meta.env.VITE_DEV_API_HOST || 'http://128.185.150.51:8003';
+  const devHost = import.meta.env.VITE_DEV_API_HOST || (import.meta.env.VITE_FILE_BASE_URL || "http://localhost:8003");
   // Production must use relative '/api' so the browser calls same origin (Caddy will proxy it).
-  const baseURL = isDevServer ? `${devHost}/api` : `/api`;
+  const baseURL = import.meta.env.VITE_API_BASE_URL || (isDevServer ? `${devHost}/api` : `/api`);
 
   let requestUrl = baseURL + (url.startsWith('/') ? url : `/${url}`);
 

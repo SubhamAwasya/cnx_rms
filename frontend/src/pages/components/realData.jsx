@@ -15,9 +15,7 @@ import { format } from 'date-fns';
 import 'leaflet/dist/leaflet.css';
 
 const RealTimeDeviceData = () => {
-  const baseURL = import.meta.env.VITE_APP_DEVSERVER === 'true' 
-    ? 'http://128.185.150.51:8003/api' 
-    : 'http://localhost:8003/api';
+  const baseURL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8003/api');
   const [devices, setDevices] = useState([]);
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [pumpData, setPumpData] = useState([]);
@@ -48,7 +46,7 @@ const RealTimeDeviceData = () => {
 
   // Setup WebSocket connection
   useEffect(() => {
-    const websocket = new WebSocket(`ws://${window.location.hostname}:8003`);
+    const websocket = new WebSocket((import.meta.env.VITE_WS_URL || `ws://${window.location.hostname}:8003`));
 
     websocket.onopen = () => {
       console.log('WebSocket connected');
