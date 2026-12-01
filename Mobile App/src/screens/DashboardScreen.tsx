@@ -5639,7 +5639,7 @@ const HouseHero = ({ d, width }: { d: InverterData; width: number }) => {
           ]}
         />
         <Text style={styles.liveBadgeText}>
-          {d.online ? "LIVE" : "OFFLINE"}
+          {d.online ? "Online" : "Offline"}
         </Text>
       </View>
       <View style={styles.greenBadge}>
