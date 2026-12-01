@@ -776,6 +776,11 @@ type StatsPayload = {
   FT3?: string; // Fault-3
   FT4?: string; // Fault-4
   FT5?: string; // Fault-5
+  CMGENEN?: string; // Monthly Generated Energy
+  CGRIDVOL?: string; // Grid Voltage
+  CGRIDCUR?: string; // Grid Current
+  CGRIDPOW?: string; // Grid Power
+  CGRIDFREQ?: string; // Grid Frequency
   timestamp?: string;
 };
 
@@ -830,6 +835,11 @@ const normalizeStats = (p: any): StatsPayload => {
     FT3: src.FT3 ?? src.ft3 ?? p.ft3,
     FT4: src.FT4 ?? src.ft4 ?? p.ft4,
     FT5: src.FT5 ?? src.ft5 ?? p.ft5,
+    CMGENEN: src.CMGENEN ?? src.cmgenen ?? p.cmgenen,
+    CGRIDVOL: src.CGRIDVOL ?? src.cgridvol ?? p.cgridvol,
+    CGRIDCUR: src.CGRIDCUR ?? src.cgridcur ?? p.cgridcur,
+    CGRIDPOW: src.CGRIDPOW ?? src.cgridpow ?? p.cgridpow,
+    CGRIDFREQ: src.CGRIDFREQ ?? src.cgridfreq ?? p.cgridfreq,
 
     timestamp: src.TIMESTAMP ?? src.timestamp ?? p.TIMESTAMP ?? p.timestamp,
   };
@@ -1013,56 +1023,99 @@ export default function StatisticsScreen() {
             unit="kWh"
           />
         </View>
+        <View style={styles.row}>
+          <StatCard
+            icon="energy-savings-leaf"
+            tint={C.battery}
+            title="Monthly Energy"
+            value={fmtNum(stats?.CMGENEN, 2)}
+            unit="kWh"
+          />
+        </View>
 
         <SectionTitle color={C.load} title="Run Hours" />
         <View style={styles.row}>
           <StatCard
             icon="schedule"
             tint={C.load}
-            title="Today Run"
+            title="Today Running Hour"
             value={fmtNum(stats?.TON, 2)}
             unit="Hr"
           />
           <StatCard
             icon="history"
             tint={C.deep}
-            title="Lifetime Run"
+            title="Lifetime Running Hours"
             value={fmtNum(stats?.LON, 2)}
             unit="Hr"
           />
         </View>
 
-        <SectionTitle color={C.grid} title="Electrical Parameters" />
+        <SectionTitle color={C.solar} title="PV Parameters" />
         <View style={styles.row}>
           <StatCard
-            icon="power"
-            tint={C.grid}
-            title="Active Power"
-            value={fmtNum(stats?.POW, 2)}
+            icon="bolt"
+            tint={C.solar}
+            title="PV Power"
+            value={fmtNum(stats?.DCKW1, 2)}
             unit="kW"
           />
           <StatCard
-            icon="device-thermostat"
-            tint={C.battery}
-            title="Temperature"
-            value={fmtNum(stats?.TEMP, 1)}
-            unit="°C"
+            icon="flash-on"
+            tint={C.deep}
+            title="PV Voltage"
+            value={fmtNum(stats?.DCV1, 2)}
+            unit="V"
           />
         </View>
         <View style={styles.row}>
           <StatCard
-            icon="speed"
-            tint={C.solar}
-            title="Frequency"
-            value={fmtNum(stats?.FREQ, 2)}
-            unit="Hz"
+            icon="electrical-services"
+            tint={C.battery}
+            title="PV Current"
+            value={fmtNum(stats?.DCI1, 2)}
+            unit="A"
           />
           <StatCard
-            icon="offline-bolt"
+            icon="device-thermostat"
+            tint={C.solar}
+            title="Inverter Temp"
+            value={fmtNum(stats?.TEMP, 2)}
+            unit="°C"
+          />
+        </View>
+
+        <SectionTitle color={C.grid} title="Grid Parameters" />
+        <View style={styles.row}>
+          <StatCard
+            icon="power"
+            tint={C.grid}
+            title="Grid Power"
+            value={fmtNum(stats?.CGRIDPOW, 2)}
+            unit="kW"
+          />
+          <StatCard
+            icon="electrical-services"
             tint={C.deep}
-            title="Power Factor"
-            value={stats?.PF ?? "--"}
-            unit=""
+            title="Grid Voltage"
+            value={fmtNum(stats?.CGRIDVOL, 2)}
+            unit="V"
+          />
+        </View>
+        <View style={styles.row}>
+          <StatCard
+            icon="flash-on"
+            tint={C.load}
+            title="Grid Current"
+            value={fmtNum(stats?.CGRIDCUR, 2)}
+            unit="A"
+          />
+          <StatCard
+            icon="speed"
+            tint={C.battery}
+            title="Grid Frequency"
+            value={fmtNum(stats?.CGRIDFREQ, 2)}
+            unit="Hz"
           />
         </View>
         <StatisticsChart history={history} />

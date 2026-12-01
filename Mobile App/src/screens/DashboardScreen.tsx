@@ -5593,18 +5593,18 @@ const HouseHero = ({ d, width }: { d: InverterData; width: number }) => {
       <Chip
         x={clampX(258 * s - CHIP_W / 2)}
         y={172 * s - 52}
-        label="Solar"
+        label="PV power"
         value={fmtKw(d.solarKw)}
         color={C.amber}
       />
-      <Chip
+      {/* <Chip
         x={clampX(146 * s - CHIP_W / 2)}
         y={392 * s + 18}
         label="Home load"
         value={fmtKw(d.loadKw)}
         color="#f97316"
-      />
-      <Chip
+      /> */}
+      {/* <Chip
         x={clampX(355 * s - CHIP_W / 2)}
         y={454 * s + 12}
         label={
@@ -5616,11 +5616,11 @@ const HouseHero = ({ d, width }: { d: InverterData; width: number }) => {
         }
         value={`${Math.round(d.batterySoc)}% · ${fmtKw(d.batteryKw)}`}
         color="#22c55e"
-      />
+      /> */}
       <Chip
         x={clampX(412 * s - CHIP_W / 2)}
         y={337 * s - 64}
-        label={exporting ? "Grid export" : importing ? "Grid import" : "Grid"}
+        label={"Grid Power"}
         value={fmtKw(d.gridKw)}
         color={C.cyan}
       />
