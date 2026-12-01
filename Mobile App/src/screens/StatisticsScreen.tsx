@@ -879,9 +879,6 @@ const PARAM_GROUPS: ParamGroup[] = [
       { key: "TKWH", title: "Today Energy", unit: "kWh", icon: "wb-sunny", tint: C.solar },
       { key: "CMGENEN", title: "Monthly Energy", unit: "kWh", icon: "energy-savings-leaf", tint: C.battery },
       { key: "LKWH", title: "Lifetime Energy", unit: "kWh", icon: "bolt", tint: C.deep },
-      { key: "TEMP", title: "Inverter Temp", unit: "°C", icon: "device-thermostat", tint: C.solar },
-      { key: "TON", title: "Today Running Hour", unit: "Hr", icon: "schedule", tint: C.load },
-      { key: "LON", title: "Lifetime Running Hours", unit: "Hr", icon: "history", tint: C.deep },
     ],
   },
   {
@@ -903,6 +900,16 @@ const PARAM_GROUPS: ParamGroup[] = [
       { key: "CGRIDVOL", title: "Grid Voltage", unit: "V", icon: "electrical-services", tint: C.deep },
       { key: "CGRIDCUR", title: "Grid Current", unit: "A", icon: "flash-on", tint: C.load },
       { key: "CGRIDFREQ", title: "Grid Frequency", unit: "Hz", icon: "speed", tint: C.battery },
+    ],
+  },
+  {
+    id: "others",
+    title: "Others",
+    color: C.solar,
+    items: [
+      { key: "TEMP", title: "Inverter Temp", unit: "°C", icon: "device-thermostat", tint: C.solar },
+      { key: "TON", title: "Today Running Hour", unit: "Hr", icon: "schedule", tint: C.load },
+      { key: "LON", title: "Lifetime Running Hours", unit: "Hr", icon: "history", tint: C.deep },
     ],
   },
 ];
