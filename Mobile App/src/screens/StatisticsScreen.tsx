@@ -855,14 +855,71 @@ const fmtNum = (v: any, digits = 1) => {
     : "--";
 };
 
+type ParamItem = {
+  key: keyof StatsPayload;
+  title: string;
+  unit: string;
+  icon: React.ComponentProps<typeof MaterialIcons>["name"];
+  tint: string;
+};
+
+type ParamGroup = {
+  id: string;
+  title: string;
+  color: string;
+  items: ParamItem[];
+};
+
+const PARAM_GROUPS: ParamGroup[] = [
+  {
+    id: "energy",
+    title: "Energy",
+    color: C.solar,
+    items: [
+      { key: "TKWH", title: "Today Energy", unit: "kWh", icon: "wb-sunny", tint: C.solar },
+      { key: "CMGENEN", title: "Monthly Energy", unit: "kWh", icon: "energy-savings-leaf", tint: C.battery },
+      { key: "LKWH", title: "Lifetime Energy", unit: "kWh", icon: "bolt", tint: C.deep },
+      { key: "TEMP", title: "Inverter Temp", unit: "°C", icon: "device-thermostat", tint: C.solar },
+      { key: "TON", title: "Today Running Hour", unit: "Hr", icon: "schedule", tint: C.load },
+      { key: "LON", title: "Lifetime Running Hours", unit: "Hr", icon: "history", tint: C.deep },
+    ],
+  },
+  {
+    id: "pv",
+    title: "PV",
+    color: C.solar,
+    items: [
+      { key: "DCKW1", title: "PV Power", unit: "kW", icon: "bolt", tint: C.solar },
+      { key: "DCV1", title: "PV Voltage", unit: "V", icon: "flash-on", tint: C.deep },
+      { key: "DCI1", title: "PV Current", unit: "A", icon: "electrical-services", tint: C.battery },
+    ],
+  },
+  {
+    id: "grid",
+    title: "Grid",
+    color: C.grid,
+    items: [
+      { key: "CGRIDPOW", title: "Grid Power", unit: "kW", icon: "power", tint: C.grid },
+      { key: "CGRIDVOL", title: "Grid Voltage", unit: "V", icon: "electrical-services", tint: C.deep },
+      { key: "CGRIDCUR", title: "Grid Current", unit: "A", icon: "flash-on", tint: C.load },
+      { key: "CGRIDFREQ", title: "Grid Frequency", unit: "Hz", icon: "speed", tint: C.battery },
+    ],
+  },
+];
+
 /* ================= SCREEN ================= */
 
 export default function StatisticsScreen() {
   const insets = useSafeAreaInsets();
   const [stats, setStats] = useState<StatsPayload | null>(null);
   const [history, setHistory] = useState<any[]>([]);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const { imei, setImei } = useImei();
   const router = useRouter();
+
+  const toggleGroup = (id: string) => {
+    setCollapsedGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   /* ================= APP STATE ================= */
   useEffect(() => {
@@ -1005,117 +1062,34 @@ export default function StatisticsScreen() {
             Last update {formatTime(stats?.timestamp)}
           </Text>
         </View>
-        {/* CHANGE */}
-        <SectionTitle color={C.solar} title="Energy" />
-        <View style={styles.row}>
-          <StatCard
-            icon="wb-sunny"
-            tint={C.solar}
-            title="Today Energy"
-            value={fmtNum(stats?.TKWH, 2)}
-            unit="kWh"
-          />
-          <StatCard
-            icon="bolt"
-            tint={C.deep}
-            title="Lifetime Energy"
-            value={fmtNum(stats?.LKWH, 2)}
-            unit="kWh"
-          />
-        </View>
-
-        <SectionTitle color={C.load} title="Run Hours" />
-        <View style={styles.row}>
-          <StatCard
-            icon="schedule"
-            tint={C.load}
-            title="Today Running Hour"
-            value={fmtNum(stats?.TON, 2)}
-            unit="Hr"
-          />
-          <StatCard
-            icon="history"
-            tint={C.deep}
-            title="Lifetime Running Hours"
-            value={fmtNum(stats?.LON, 2)}
-            unit="Hr"
-          />
-        </View>
-
-        <SectionTitle color={C.grid} title="Electronics Parameters" />
-        <View style={styles.row}>
-          <StatCard
-            icon="bolt"
-            tint={C.solar}
-            title="PV Power"
-            value={fmtNum(stats?.DCKW1, 2)}
-            unit="kW"
-          />
-          <StatCard
-            icon="power"
-            tint={C.grid}
-            title="Grid Power"
-            value={fmtNum(stats?.CGRIDPOW, 2)}
-            unit="kW"
-          />
-        </View>
-        <View style={styles.row}>
-          <StatCard
-            icon="flash-on"
-            tint={C.deep}
-            title="PV Voltage"
-            value={fmtNum(stats?.DCV1, 2)}
-            unit="V"
-          />
-          <StatCard
-            icon="electrical-services"
-            tint={C.deep}
-            title="Grid Voltage"
-            value={fmtNum(stats?.CGRIDVOL, 2)}
-            unit="V"
-          />
-        </View>
-        <View style={styles.row}>
-          <StatCard
-            icon="electrical-services"
-            tint={C.battery}
-            title="PV Current"
-            value={fmtNum(stats?.DCI1, 2)}
-            unit="A"
-          />
-          <StatCard
-            icon="flash-on"
-            tint={C.load}
-            title="Grid Current"
-            value={fmtNum(stats?.CGRIDCUR, 2)}
-            unit="A"
-          />
-        </View>
-        <View style={styles.row}>
-          <StatCard
-            icon="device-thermostat"
-            tint={C.solar}
-            title="Inverter Temp"
-            value={fmtNum(stats?.TEMP, 2)}
-            unit="°C"
-          />
-          <StatCard
-            icon="speed"
-            tint={C.battery}
-            title="Grid Frequency"
-            value={fmtNum(stats?.CGRIDFREQ, 2)}
-            unit="Hz"
-          />
-        </View>
-        <View style={styles.row}>
-          <StatCard
-            icon="energy-savings-leaf"
-            tint={C.battery}
-            title="Monthly Energy"
-            value={fmtNum(stats?.CMGENEN, 2)}
-            unit="kWh"
-          />
-        </View>
+        {PARAM_GROUPS.map((group) => {
+          const isCollapsed = !!collapsedGroups[group.id];
+          return (
+            <View key={group.id} style={styles.groupBlock}>
+              <SectionTitle
+                color={group.color}
+                title={group.title}
+                count={group.items.length}
+                collapsed={isCollapsed}
+                onPress={() => toggleGroup(group.id)}
+              />
+              {!isCollapsed && (
+                <View style={styles.grid}>
+                  {group.items.map((item) => (
+                    <StatCard
+                      key={item.key}
+                      icon={item.icon}
+                      tint={item.tint}
+                      title={item.title}
+                      value={fmtNum(stats?.[item.key], 2)}
+                      unit={item.unit}
+                    />
+                  ))}
+                </View>
+              )}
+            </View>
+          );
+        })}
         <StatisticsChart history={history} />
       </ScrollView>
     </View>
@@ -1124,11 +1098,37 @@ export default function StatisticsScreen() {
 
 /* ================= COMPONENTS ================= */
 
-const SectionTitle = ({ title, color }: { title: string; color: string }) => (
-  <View style={styles.sectionRow}>
-    <View style={[styles.sectionBar, { backgroundColor: color }]} />
-    <Text style={styles.section}>{title}</Text>
-  </View>
+const SectionTitle = ({
+  title,
+  color,
+  count,
+  collapsed,
+  onPress,
+}: {
+  title: string;
+  color: string;
+  count: number;
+  collapsed: boolean;
+  onPress: () => void;
+}) => (
+  <TouchableOpacity
+    style={styles.sectionRow}
+    onPress={onPress}
+    activeOpacity={0.7}
+  >
+    <View style={styles.sectionLeft}>
+      <View style={[styles.sectionBar, { backgroundColor: color }]} />
+      <Text style={styles.section}>{title}</Text>
+      <View style={styles.sectionBadge}>
+        <Text style={styles.sectionBadgeText}>{count}</Text>
+      </View>
+    </View>
+    <MaterialIcons
+      name={collapsed ? "expand-more" : "expand-less"}
+      size={20}
+      color={C.sub}
+    />
+  </TouchableOpacity>
 );
 
 const StatCard = ({
@@ -1209,18 +1209,40 @@ const styles = StyleSheet.create({
   },
   liveDot: { width: 7, height: 7, borderRadius: 4 },
   updated: { fontSize: 11, color: C.sub },
+  groupBlock: {
+    marginBottom: 14,
+  },
   sectionRow: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: 10,
+  },
+  sectionLeft: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
   },
   sectionBar: { width: 4, height: 16, borderRadius: 2 },
   section: { fontSize: 14, fontWeight: "800", color: C.text },
-  row: {
+  sectionBadge: {
+    backgroundColor: C.cardAlt,
+    borderRadius: 999,
+    paddingHorizontal: 7,
+    paddingVertical: 1,
+    borderWidth: 1,
+    borderColor: C.border,
+  },
+  sectionBadgeText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: C.sub,
+  },
+  grid: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
-    marginBottom: 18,
+    rowGap: 12,
   },
   statCard: {
     width: "48.5%",

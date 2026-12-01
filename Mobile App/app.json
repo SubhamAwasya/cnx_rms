@@ -13,7 +13,7 @@
       "usesCleartextTraffic": true,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon-foreground.png",
-        "backgroundColor": "#e5e7eb"
+        "backgroundColor": "#ffffff"
       }
     },
     "assetBundlePatterns": [
