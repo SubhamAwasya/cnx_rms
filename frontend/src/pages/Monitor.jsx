@@ -720,7 +720,7 @@ const Monitor = () => {
                         'Last Heartbeat',
                         'Live',
                         'Config',
-                        'Pump Data',
+                        'Data',
                         'Maintenance'
                       ].map((t, i) => (
                         <TableCell

@@ -575,7 +575,7 @@ const PumpHistoryData = () => {
 
           <Box>
             <Typography variant="h5" fontWeight={700}>
-              Pump Historical Data
+              Historical Data
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ color: "#64748b" }}>
               IMEI: {imeiNumber}
