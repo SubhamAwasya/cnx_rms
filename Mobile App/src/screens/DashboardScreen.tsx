@@ -4155,6 +4155,7 @@ import Svg, {
   Rect,
   Stop,
   Text as SvgText,
+  TSpan,
 } from "react-native-svg";
 import {
   CurvePoint,
@@ -4188,34 +4189,29 @@ const IH = 560;
 type Pt = [number, number];
 
 // inverter placement on the utility wall
-const INV = { x: 225, y: 348, w: 94, h: 76 };
+const INV = { x: 219, y: 348, w: 100, h: 76 };
 
-const PATHS: Record<"solarInv" | "invHome" | "invBattery" | "invGrid", Pt[]> = {
+const PATHS: Record<"solarInv" | "invGrid", Pt[]> = {
   solarInv: [
     [186, 162],
     [268, 162],
-    [268, 346],
-  ],
-  invHome: [
-    [225, 392],
-    [165, 392],
-  ],
-  invBattery: [
-    [300, 442],
-    [300, 454],
-    [355, 454],
-    [355, 444],
+    [268, 314],
+    [215, 314],
+    [215, 446],
+    [266, 446],
+    [266, 435],
   ],
   invGrid: [
-    [319, 372],
-    [330, 372],
-    [330, 336],
+    [278, 435],
+    [278, 452],
+    [355, 452],
+    [355, 336],
     [399, 336],
   ],
 };
 
 /* ================= HELPERS ================= */
-const fmtKw = (v: number) => `${Math.abs(v).toFixed(1)} kW`;
+const fmtKw = (v: number) => `${Math.abs(v).toFixed(1)} W`;
 const fmtHour = (h: number) => {
   const hh = h % 12 === 0 ? 12 : h % 12;
   return `${hh}${h < 12 || h === 24 ? "a" : "p"}`;
@@ -4766,183 +4762,232 @@ const InverterArt = ({
   const fy = (f: number) => y + f * h;
   return (
     <G>
-      {/* mounting plate */}
-      <Rect
-        x={x - 4}
-        y={y - 6}
-        width={w + 8}
-        height={h + 28}
-        rx={6}
-        fill="#2f3a4a"
-      />
-      {[x + 1, x + w - 1].map((cx) => (
-        <Circle key={cx} cx={cx} cy={y - 1} r={1.3} fill="#94a3b8" />
-      ))}
-
       {/* cast shadow */}
       <Rect
         x={x + 2}
         y={y + 4}
         width={w}
         height={h}
-        rx={10}
+        rx={9}
         fill="#000"
-        opacity={0.25}
+        opacity={0.22}
       />
 
-      {/* body */}
+      {/* bottom connectors (behind lower lip) */}
+      {/* Yellow collar + Red DC isolator switch (left, x ~ 240) */}
+      <Rect
+        x={fx(0.08)}
+        y={y + h - 2}
+        width={19}
+        height={7}
+        rx={2.5}
+        fill="#eab308"
+        stroke="#ca8a04"
+        strokeWidth={0.6}
+      />
+      <Rect
+        x={fx(0.12)}
+        y={y + h + 3}
+        width={14}
+        height={7.5}
+        rx={2}
+        fill="#dc2626"
+        stroke="#991b1b"
+        strokeWidth={0.5}
+      />
+
+      {/* Two black MC4 PV connectors (center) */}
+      {[0.44, 0.56].map((pos) => (
+        <G key={pos}>
+          <Rect
+            x={fx(pos)}
+            y={y + h - 2}
+            width={5}
+            height={11}
+            rx={1.2}
+            fill="#1f2937"
+          />
+          <Rect
+            x={fx(pos) + 1}
+            y={y + h + 8}
+            width={3}
+            height={3}
+            rx={0.8}
+            fill="#111827"
+          />
+        </G>
+      ))}
+
+      {/* Large black AC waterproof gland connector (right, x ~ 300) */}
+      <Rect
+        x={fx(0.72)}
+        y={y + h - 2}
+        width={15}
+        height={6}
+        rx={1.5}
+        fill="#1f2937"
+      />
+      <Rect
+        x={fx(0.735)}
+        y={y + h + 3}
+        width={12}
+        height={15}
+        rx={2}
+        fill="#111827"
+      />
+      {[5, 9, 13].map((o) => (
+        <Line
+          key={o}
+          x1={fx(0.735) + 1.5}
+          y1={y + h + o}
+          x2={fx(0.735) + 10.5}
+          y2={y + h + o}
+          stroke="#374151"
+          strokeWidth={1.1}
+        />
+      ))}
+
+      {/* matte-white inverter housing */}
       <Rect
         x={x}
         y={y}
         width={w}
         height={h}
-        rx={10}
-        fill="url(#invBezel)"
-        stroke="#8b9099"
+        rx={9}
+        fill="#f8fafc"
+        stroke="#cbd5e1"
         strokeWidth={1}
       />
+      {/* subtle bottom recessed lip */}
       <Rect
-        x={x + 3.5}
-        y={y + 3.5}
-        width={w - 7}
-        height={h - 7}
-        rx={8}
-        fill="url(#invFace)"
-        stroke="#a9aeb6"
-        strokeWidth={0.8}
+        x={x + 2}
+        y={y + h - 7}
+        width={w - 4}
+        height={6}
+        rx={3}
+        fill="#e2e8f0"
       />
+      {/* bottom corner notches */}
+      <Rect x={fx(0.06)} y={y + h - 5} width={3.5} height={5} rx={1.5} fill="#cbd5e1" />
+      <Rect x={fx(0.90)} y={y + h - 5} width={3.5} height={5} rx={1.5} fill="#cbd5e1" />
+
+      {/* top specular highlight */}
       <Rect
-        x={x + 9}
-        y={y + 5}
-        width={w - 18}
-        height={1.6}
-        rx={0.8}
+        x={x + 8}
+        y={y + 2}
+        width={w - 16}
+        height={1.4}
+        rx={0.7}
         fill="#ffffff"
-        opacity={0.65}
-      />
-      <Rect
-        x={x - 1.5}
-        y={fy(0.38)}
-        width={3}
-        height={11}
-        rx={1.5}
-        fill="#9ca3af"
-      />
-      <Rect
-        x={x + w - 1.5}
-        y={fy(0.38)}
-        width={3}
-        height={11}
-        rx={1.5}
-        fill="#9ca3af"
+        opacity={0.9}
       />
 
-      {/* display panel */}
+      {/* dark charcoal control panel */}
+      <Rect
+        x={fx(0.41)}
+        y={fy(0.24)}
+        width={w * 0.54}
+        height={h * 0.39}
+        rx={2.5}
+        fill="#2f343b"
+        stroke="#1e293b"
+        strokeWidth={0.6}
+      />
+
+      {/* black OLED display */}
       <Rect
         x={fx(0.44)}
-        y={fy(0.31)}
-        width={w * 0.5}
-        height={h * 0.34}
-        rx={3.5}
-        fill="#45454b"
-      />
-      <Rect
-        x={fx(0.48)}
-        y={fy(0.355)}
-        width={w * 0.27}
-        height={h * 0.25}
+        y={fy(0.285)}
+        width={w * 0.28}
+        height={h * 0.29}
         rx={1.5}
-        fill="#ffffff"
+        fill="#090d14"
+        stroke="#475569"
+        strokeWidth={0.6}
       />
       <SvgText
-        x={fx(0.615)}
-        y={fy(0.46)}
-        fontSize={5}
+        x={fx(0.54)}
+        y={fy(0.405)}
+        fontSize={4.8}
         fontWeight="bold"
-        fill="#f97316"
         textAnchor="middle"
       >
-        CastNX
+        <TSpan fill="#f97316">Cast</TSpan>
+        <TSpan fill="#ffffff">NX</TSpan>
       </SvgText>
       <SvgText
-        x={fx(0.615)}
-        y={fy(0.56)}
-        fontSize={6.2}
+        x={fx(0.58)}
+        y={fy(0.52)}
+        fontSize={5.2}
         fontWeight="bold"
-        fill="#0f172a"
+        fill="#f8fafc"
         textAnchor="middle"
       >
         {kw}
       </SvgText>
-      <Circle cx={fx(0.79)} cy={fy(0.375)} r={1.3} fill="#84cc16" />
+
+      {/* status LEDs */}
+      <Circle cx={fx(0.75)} cy={fy(0.325)} r={1.2} fill="#84cc16" />
+      <Circle cx={fx(0.75)} cy={fy(0.535)} r={1.2} fill="#94a3b8" />
+
+      {/* 4-way directional pad */}
+      <Line
+        x1={fx(0.845)}
+        y1={fy(0.34)}
+        x2={fx(0.845)}
+        y2={fy(0.54)}
+        stroke="#cbd5e1"
+        strokeWidth={0.6}
+      />
+      <Line
+        x1={fx(0.785)}
+        y1={fy(0.44)}
+        x2={fx(0.905)}
+        y2={fy(0.44)}
+        stroke="#cbd5e1"
+        strokeWidth={0.6}
+      />
       {[
-        [0.85, 0.4],
-        [0.8, 0.48],
-        [0.9, 0.48],
-        [0.85, 0.57],
+        [0.845, 0.34],
+        [0.785, 0.44],
+        [0.905, 0.44],
+        [0.845, 0.54],
       ].map(([bx, by], i) => (
         <Circle
           key={i}
           cx={fx(bx)}
           cy={fy(by)}
-          r={2.9}
-          fill="#575760"
+          r={2.5}
+          fill="#404650"
           stroke="#d6a15a"
-          strokeWidth={0.9}
+          strokeWidth={0.8}
         />
       ))}
+      <Circle cx={fx(0.845)} cy={fy(0.44)} r={1.2} fill="#e2e8f0" />
 
-      {/* connectors */}
+      {/* SIM slot plate */}
       <Rect
-        x={fx(0.13)}
-        y={y + h - 1}
-        width={6.5}
-        height={9}
-        rx={1.5}
-        fill="#dc2626"
+        x={fx(0.59)}
+        y={fy(0.68)}
+        width={w * 0.23}
+        height={h * 0.11}
+        rx={2}
+        fill="#f1f5f9"
+        stroke="#cbd5e1"
+        strokeWidth={0.6}
       />
-      <Rect
-        x={fx(0.13)}
-        y={y + h + 7}
-        width={6.5}
-        height={2.5}
-        fill="#7f1d1d"
-      />
-      <Rect
-        x={fx(0.33)}
-        y={y + h - 1}
-        width={6.5}
-        height={9}
-        rx={1.5}
-        fill="#1f2937"
-      />
-      <Line
-        x1={fx(0.33) + 1.5}
-        y1={y + h + 3}
-        x2={fx(0.33) + 5}
-        y2={y + h + 3}
-        stroke="#4b5563"
-        strokeWidth={0.8}
-      />
-      <Rect
-        x={fx(0.73)}
-        y={y + h - 1}
-        width={14}
-        height={17}
-        rx={2.5}
-        fill="#111827"
-      />
-      {[3, 7, 11].map((o) => (
-        <Line
-          key={o}
-          x1={fx(0.73) + 1.5}
-          y1={y + h + o + 1}
-          x2={fx(0.73) + 12.5}
-          y2={y + h + o + 1}
-          stroke="#374151"
-          strokeWidth={1.2}
-        />
-      ))}
+      <Circle cx={fx(0.615)} cy={fy(0.735)} r={0.9} fill="#94a3b8" />
+      <Circle cx={fx(0.795)} cy={fy(0.735)} r={0.9} fill="#94a3b8" />
+      <SvgText
+        x={fx(0.705)}
+        y={fy(0.755)}
+        fontSize={4.2}
+        fontWeight="bold"
+        fill="#475569"
+        textAnchor="middle"
+      >
+        SIM
+      </SvgText>
     </G>
   );
 };
@@ -5280,37 +5325,6 @@ const Scene = ({
       {/* ---------- YOUR INVERTER ---------- */}
       <InverterArt x={INV.x} y={INV.y} w={INV.w} h={INV.h} kw={kw} />
 
-      {/* ---------- BATTERY ---------- */}
-      <Ellipse cx={355} cy={446} rx={28} ry={4} fill="#0b2e13" opacity={0.3} />
-      <Rect
-        x={336}
-        y={352}
-        width={38}
-        height={92}
-        rx={9}
-        fill="url(#batt)"
-        stroke="#9aa3b2"
-        strokeWidth={1.2}
-      />
-      <Rect x={343} y={364} width={24} height={68} rx={5} fill="#dbe2ea" />
-      <Rect
-        x={344.5}
-        y={430 - batH}
-        width={21}
-        height={batH}
-        rx={3.5}
-        fill={batColor}
-      />
-      {charging && (
-        <Polygon
-          points="355,376 346,398 352,398 350,418 363,392 357,392"
-          fill="#ffffff"
-          stroke="rgba(15,23,42,0.28)"
-          strokeWidth={0.8}
-        />
-      )}
-      <Rect x={346} y={438} width={18} height={2.5} rx={1.2} fill={batColor} />
-
       {/* ---------- GRID POLE + TRANSFORMER ---------- */}
       <Rect x={407} y={300} width={9} height={150} rx={2} fill="url(#pole)" />
       <Rect x={392} y={306} width={38} height={5} rx={2} fill="#57534e" />
@@ -5493,22 +5507,6 @@ const HouseHero = ({ d, width }: { d: InverterData; width: number }) => {
       count: 4,
     },
     {
-      key: "home",
-      pts: PATHS.invHome,
-      color: "#f97316",
-      on: homeOn,
-      rev: false,
-      count: 2,
-    },
-    {
-      key: "bat",
-      pts: PATHS.invBattery,
-      color: "#2e9d57",
-      on: batOn,
-      rev: discharging,
-      count: 3,
-    },
-    {
       key: "grid",
       pts: PATHS.invGrid,
       color: C.cyan,
@@ -5581,7 +5579,6 @@ const HouseHero = ({ d, width }: { d: InverterData; width: number }) => {
 
       {/* markers */}
       <Marker x={118 * s} y={162 * s} icon="solar-power" color={C.amber} />
-      <Marker x={150 * s} y={392 * s} icon="home" color="#f97316" />
       <Marker
         x={412 * s}
         y={337 * s}
@@ -5898,6 +5895,14 @@ export default function HybridInverterDashboardV4() {
     router.replace("/(Auth)/login");
   };
 
+  const serialNo =
+    history[0]?.serialNo ??
+    history[0]?.payload?.serialNo ??
+    history[0]?.payload?.ASN_31 ??
+    history[0]?.payload?.SERIALNO ??
+    history[0]?.payload?.SRNO ??
+    null;
+
   const updated = data.timestamp
     ? new Date(data.timestamp).toLocaleString("en-IN", {
         day: "2-digit",
@@ -5920,6 +5925,11 @@ export default function HybridInverterDashboardV4() {
             <Text style={styles.headerSub}>
               {imei ? `IMEI ${imei}` : "Hybrid inverter"}
             </Text>
+            {imei ? (
+              <Text style={styles.headerSub}>
+                Serial No {serialNo || "--"}
+              </Text>
+            ) : null}
           </View>
         </View>
         <View style={styles.headerRight}>
