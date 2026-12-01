@@ -77,7 +77,7 @@ function normalizeDevice(device) {
     serialNo: device.serialNo ?? device.SERIALNO ?? device.asn11 ?? '-',
     motorStatus: (device.motorStatus ?? device.motor ?? device.status ?? device.lastData?.PRUNST1 ?? device.lastData?.prunst1 ?? '').toString(),
     lastUpdate: device.lastData?.TIMESTAMP ?? device.lastHeartbeat ?? device.updatedAt ?? device.createdAt ?? null,
-    faultRaw: device.fault ?? device.faultCode ?? device.FAULT ?? device.CFLTBIT ?? null,
+    faultRaw: device.ft5 ?? device.FT5 ?? device.fault ?? device.faultCode ?? device.FAULT ?? device.CFLTBIT ?? null,
   };
 }
 
@@ -118,11 +118,11 @@ function computeColors(row, pumpHistoryMap) {
       const liveFault = Number(histEntry.fault || 0);
       faultColor = liveFault !== 0 ? 'red' : 'green';
     } else {
-      const fallback = row.faultRaw ?? row.raw?.lastData?.CFLTBIT ?? row.raw?.lastData?.FAULTCODE;
+      const fallback = row.faultRaw ?? row.raw?.lastData?.FT5 ?? row.raw?.lastData?.CFLTBIT ?? row.raw?.lastData?.FAULTCODE;
       faultColor = Number(fallback || 0) !== 0 ? 'red' : 'green';
     }
   } else {
-    const fallback = row.faultRaw ?? row.raw?.lastData?.CFLTBIT ?? row.raw?.lastData?.FAULTCODE;
+    const fallback = row.faultRaw ?? row.raw?.lastData?.FT5 ?? row.raw?.lastData?.CFLTBIT ?? row.raw?.lastData?.FAULTCODE;
     faultColor = Number(fallback || 0) !== 0 ? 'red' : 'green';
   }
 
@@ -218,6 +218,10 @@ const Monitor = () => {
           const imei = String(payload?.IMEI ?? payload?.imei ?? item?.imei ?? item?.IMEI ?? '').trim();
           if (!imei) return;
           const faultCandidates = [
+            payload?.FT5,
+            payload?.ft5,
+            item?.ft5,
+            item?.FT5,
             payload?.CFLTBIT,
             payload?.FAULTCODE,
             payload?.fault,
@@ -717,7 +721,7 @@ const Monitor = () => {
                         'Live',
                         'Config',
                         'Pump Data',
-                        // 'Maintenance'
+                        'Maintenance'
                       ].map((t, i) => (
                         <TableCell
                           key={i}
@@ -785,11 +789,11 @@ const Monitor = () => {
                                 <ManageHistoryIcon />
                               </IconButton>
                             </TableCell>
-                            {/* <TableCell align="start">
+                            <TableCell align="start">
                               <IconButton size="small" className="view-button" onClick={() => navigate(`/manage-data/${row.imei}`)}>
                                 <MultilineChartIcon />
                               </IconButton>
-                            </TableCell> */}
+                            </TableCell>
                           </TableRow>
                         );
                       })

@@ -1,212 +1,255 @@
 import mqtt from 'mqtt';
 
-// Configuration
-// const MQTT_BROKER_URL = 'mqtt://localhost:1883'; // Replace with your MQTT broker URL
-const MQTT_BROKER_URL = 'mqtt://localhost:1883'; // Replace with your MQTT broker URL
-// Replace with your MQTT broker URL
-// const IMEI = '92394783949481752'; // Fixed IMEI
-const IMEI = '861409073760310'; // Fixed IMEI
-const HEARTBEAT_INTERVAL_MS = 5000; // Send heartbeat every 5 seconds
-const DATA_INTERVAL_MS = 2000; // Send data every 10 seconds
+// ==========================================
+// 1. SIMULATOR CONFIGURATION (Edit Here)
+// ==========================================
+const CONFIG = {
+  brokerUrl: 'mqtt://localhost:1883',
+  imei: '861409073760310',
+  serialNo: 'N00000000000',
 
-// Topics
-const HEARTBEAT_TOPIC = `iiot-1/standalonesolarpump/${IMEI}/heartbeat/pub`;
-const DATA_TOPIC = `iiot-1/standalonesolarpump/${IMEI}/data/pub`;
+  intervals: {
+    heartbeatMs: 5000,
+    dataMs: 2000,
+  },
 
-// Initialize toggle states
-let onlineToggle = false;
-let loadToggle = false;
-let currentFaultCode = 1;
+  status: {
+    online: 1,         // 1 = Online, 0 = Offline
+    load: 1,           // 1 = Live/Running, 0 = Offline/Stopped
+    ist: '1.00',       // Inverter status
+    randomFault5: true, // true = random from FAULT_CODES, false = use fixedFault5
+    fixedFault5: 0,
+  },
 
-// Fault codes to cycle through
-const FAULT_CODES = [ 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024];
-let faultCodeIndex = 0;
+  location: {
+    lat: '18.5913',
+    lng: '73.7389',
+  },
 
-// Connect to MQTT broker
-const client = mqtt.connect(MQTT_BROKER_URL);
+  signal: {
+    gsm: 1,
+    sim: 1,
+    net: 1,
+    gprs: 1,
+    rssi: 27,
+  },
 
-// Helper functions
-const randomBetween = (min, max, decimals = 2) => 
-  (Math.random() * (max - min) + min).toFixed(decimals);
+  // Telemetry simulation ranges [min, max]
+  ranges: {
+    dcv1: [200, 450],
+    dci1: [1, 15],
+    vn: [215, 245],
+    curr: [1, 15],
+    tkwh: [0, 50],
+    ton: [0, 12],
+    lkwh: [100, 5000],
+    lon: [100, 5000],
+    temp: [25, 55],
+    freq: [49.8, 50.2],
+    pf: [0.95, 1.0],
+    rpow: [0, 1],
+    cmgenen: [50, 1000],
+  },
+};
 
-const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+// ==========================================
+// 2. TOPICS & FAULT CODES
+// ==========================================
+const TOPICS = {
+  heartbeat: `rtsg-1/ongridrooftop/${CONFIG.imei}/heartbeat/pub`,
+  ondemand: `rtsg-1/ongridrooftop/${CONFIG.imei}/ondemand/pub`,
+  data: `rtsg-1/ongridrooftop/${CONFIG.imei}/data/pub`,
+};
+
+const FAULT_CODES = [
+  0, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024,
+  2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144,
+  524288, 1048576, 2097152,
+];
+
+// const FAULT_CODES = [
+//   1,
+// ];
+
+// ==========================================
+// 3. HELPERS
+// ==========================================
+const pad = (n) => String(n).padStart(2, '0');
+
+const randomNum = ([min, max], decimals = 2) =>
+  Number((Math.random() * (max - min) + min).toFixed(decimals));
+
+const randomInt = (min, max) =>
+  Math.floor(Math.random() * (max - min + 1)) + min;
 
 const getCurrentTimestamp = () => {
   const now = new Date();
-  return now.toISOString().replace('T', ' ').substring(0, 19);
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 };
 
-// Generate heartbeat payload
+const getCompactDate = (now = new Date()) =>
+  parseInt(
+    `${String(now.getFullYear()).slice(-2)}${pad(now.getMonth() + 1)}${pad(now.getDate())}`,
+    10
+  );
+
+const getCompactTime = (now = new Date()) =>
+  parseInt(`${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`, 10);
+
+// ==========================================
+// 4. PAYLOAD BUILDERS
+// ==========================================
 const getHeartbeatPayload = () => {
-  // Toggle ONLINE status between 0 and 1
-  onlineToggle = !onlineToggle;
-  const onlineValue = onlineToggle ? 1 : 0;
-  
-  // Toggle LOAD status between 0 and 1
-  loadToggle = !loadToggle;
-  const loadValue = loadToggle ? 1 : 0;
-
-  return {
-    "VD": 0,
-    "TIMESTAMP": getCurrentTimestamp(),
-    "MAXINDEX": 1440,
-    "LOAD": loadValue,
-    "INDEX": 2,
-    "STINTERVAL": 1,
-    "MSGID": "",
-    "DATE": parseInt(new Date().toISOString().slice(2, 10).replace(/-/g, '')),
-    "IMEI": IMEI,
-    "POTP": "185723",
-    "COTP": "944347",
-    "GSM": 1,
-    "SIM": 1,
-    "NET": 1,
-    "GPRS": 1,
-    "RSSI": 27,
-    "SD": 0,
-    "ONLINE": onlineValue,
-    "GPS": 0,
-    "GPSLOC": 1,
-    "RF": 1,
-    "RTCDATE": parseInt(new Date().toISOString().slice(2, 10).replace(/-/g, '')),
-    "RTCTIME": parseInt(new Date().toISOString().slice(11, 19).replace(/:/g, '')),
-    "TEMP": "0.00",
-    "LAT": "18.5913",
-    "LONG": "73.7389",
-    "SIMSLOT": 1,
-    "SIMCHNGCNT": 15,
-    "FLASH": 1,
-    "BATTST": 0,
-    "VBATT": 0,
-    "PST": 1
-  };
-};
-
-// Generate data payload with fault code
-const generateDataPayload = (faultCode = 0) => {
   const now = new Date();
-  
+  const dateNum = getCompactDate(now);
+
   return {
-    "VD": randomInt(0, 1).toString(),
-    "TIMESTAMP": getCurrentTimestamp(),
-    "MAXINDEX": 720,
-    "INDEX": randomInt(1, 720),
-    "LOAD": randomInt(0, 100).toString(),
-    "STINTERVAL": 2,
-    "MSGID": "",
-    "DATE": parseInt(now.toISOString().slice(2, 10).replace(/-/g, '')),
-    "IMEI": IMEI,
-    "ASN_11": "00-0000-0-00-00-00-0",
-    "POTP": randomInt(100000, 999999).toString(),
-    "COTP": randomInt(100000, 999999).toString(),
-    "PRUNST1": randomInt(0, 1).toString(),
-    "POPFREQ1": randomBetween(45, 55),
-    "POPI1": randomBetween(0, 10),
-    "POPV1": randomBetween(200, 250),
-    "POPKW1": randomBetween(0, 50),
-    "PDC1V1": randomBetween(200, 250),
-    "PDC1I1": randomBetween(0, 10),
-    "PDKWH1": randomBetween(0, 1000),
-    "PTOTKWH1": randomBetween(0, 10000),
-    "POPFLW1": randomBetween(0, 100),
-    "POPDWD1": randomBetween(0, 100),
-    "POPTOTWD1": randomBetween(0, 1000, 6),
-    "PDHR1": randomBetween(0, 24),
-    "PTOTHR1": randomBetween(0, 10000),
-    "CLAT": randomBetween(18.59, 18.60, 6),
-    "CLONG": randomBetween(73.73, 73.74, 6),
-    "CMAINVER": "0.00",
-    "CNXVER": "1.00",
-    "CRPM": randomBetween(0, 3000),
-    "FAULTCODE": faultCode,
-    "SINVTEMP": randomBetween(20, 50),
-    "CHSTEMP": randomBetween(20, 50),
-    "CSIGSTR": randomBetween(5, 20),
-    "CGRIDVOLT": randomBetween(200, 250),
-    "CGRIDCURR": randomBetween(0, 10),
-    "SDN_11": "00-0000-0-00-00-00-0",
-    "REMARK": faultCode > 0 ? `Fault code ${faultCode} simulated` : "Normal operation"
+    VD: 0,
+    TIMESTAMP: getCurrentTimestamp(),
+    MAXINDEX: 1440,
+    LOAD: CONFIG.status.load,
+    INDEX: 2,
+    STINTERVAL: 1,
+    MSGID: '',
+    DATE: dateNum,
+    IMEI: CONFIG.imei,
+    POTP: '185723',
+    COTP: '944347',
+    GSM: CONFIG.signal.gsm,
+    SIM: CONFIG.signal.sim,
+    NET: CONFIG.signal.net,
+    GPRS: CONFIG.signal.gprs,
+    RSSI: CONFIG.signal.rssi,
+    SD: 0,
+    ONLINE: CONFIG.status.online,
+    GPS: 0,
+    GPSLOC: 1,
+    RF: 1,
+    RTCDATE: dateNum,
+    RTCTIME: getCompactTime(now),
+    TEMP: '0.00',
+    LAT: CONFIG.location.lat,
+    LONG: CONFIG.location.lng,
+    SIMSLOT: 1,
+    SIMCHNGCNT: 15,
+    FLASH: 1,
+    BATTST: 0,
+    VBATT: 0,
+    PST: 1,
   };
 };
 
-// Function to publish heartbeat
+const generateDataPayload = () => {
+  const { ranges, status } = CONFIG;
+  const dcv1 = randomNum(ranges.dcv1);
+  const dci1 = randomNum(ranges.dci1);
+  const dckw1 = Number(((dcv1 * dci1) / 1000).toFixed(2));
+  const vn = randomNum(ranges.vn);
+  const curr = randomNum(ranges.curr);
+  const pow = Number(((vn * curr) / 1000).toFixed(2));
+  const fault5 = status.randomFault5
+    ? FAULT_CODES[randomInt(0, FAULT_CODES.length - 1)]
+    : status.fixedFault5;
+
+  return {
+    VD: 5,
+    TIMESTAMP: getCurrentTimestamp(),
+    MAXINDEX: 1440,
+    INDEX: randomInt(1, 1440),
+    LOAD: status.load,
+    STINTERVAL: 1,
+    MSGID: CONFIG.imei,
+    DATE: getCompactDate(),
+    IMEI: CONFIG.imei,
+    ASN_31: CONFIG.serialNo,
+    IST: status.ist,
+    DCV1: dcv1,
+    DCI1: dci1,
+    DCKW1: dckw1,
+    VN: vn,
+    I: curr,
+    POW: pow,
+    TKWH: randomNum(ranges.tkwh),
+    TON: randomNum(ranges.ton),
+    LKWH: randomNum(ranges.lkwh),
+    LON: randomNum(ranges.lon),
+    TEMP: randomNum(ranges.temp),
+    FREQ: randomNum(ranges.freq),
+    PF: randomNum(ranges.pf),
+    APOW: pow,
+    RPOW: randomNum(ranges.rpow),
+    FT1: 1,
+    FT2: 2,
+    FT3: 3,
+    FT4: 4,
+    FT5: fault5,
+    CMGENEN: randomNum(ranges.cmgenen),
+    CGRIDVOL: vn,
+    CGRIDCUR: curr,
+    CGRIDPOW: pow,
+    CGRIDFREQ: randomNum(ranges.freq),
+  };
+};
+
+// ==========================================
+// 5. MQTT PUBLISHERS & LIFECYCLE
+// ==========================================
+const client = mqtt.connect(CONFIG.brokerUrl);
+
 const publishHeartbeat = () => {
-  const heartbeatPayload = getHeartbeatPayload();
-  
-  client.publish(HEARTBEAT_TOPIC, JSON.stringify(heartbeatPayload), { qos: 1 }, (err) => {
+  const payload = getHeartbeatPayload();
+
+  client.publish(TOPICS.heartbeat, JSON.stringify(payload), { qos: 1 }, (err) => {
     if (err) {
       console.error('Heartbeat publish error:', err);
-    } else {
-      console.log('----------------------------------');
-      console.log('Published HEARTBEAT payload:');
-      console.log(`IMEI: ${heartbeatPayload.IMEI}, TIMESTAMP: ${heartbeatPayload.TIMESTAMP}`);
-      console.log(`ONLINE: ${heartbeatPayload.ONLINE}, LOAD: ${heartbeatPayload.LOAD}`);
-      console.log(`Location: ${heartbeatPayload.LAT}, ${heartbeatPayload.LONG}`);
-      console.log(`GSM: ${heartbeatPayload.GSM}, RSSI: ${heartbeatPayload.RSSI}`);
-      console.log('----------------------------------');
+      return;
     }
+    console.log('----------------------------------');
+    console.log('Published HEARTBEAT:', payload.IMEI, payload.TIMESTAMP);
+    console.log(`ONLINE: ${payload.ONLINE}, LOAD: ${payload.LOAD}, RSSI: ${payload.RSSI}`);
+    console.log('----------------------------------');
   });
 };
 
-// Function to publish data with current fault code
 const publishData = () => {
-  // Cycle through fault codes
-  currentFaultCode = FAULT_CODES[faultCodeIndex];
-  faultCodeIndex = (faultCodeIndex + 1) % FAULT_CODES.length;
-  console.log("currentFaultCode--->",currentFaultCode);
-  
-  const dataPayload = generateDataPayload(currentFaultCode);
-  
-  client.publish(DATA_TOPIC, JSON.stringify(dataPayload), { qos: 1 }, (err) => {
+  const payload = generateDataPayload();
+  const raw = JSON.stringify(payload);
+
+  client.publish(TOPICS.ondemand, raw, { qos: 1 });
+  client.publish(TOPICS.data, raw, { qos: 1 }, (err) => {
     if (err) {
       console.error('Data publish error:', err);
-    } else {
-      console.log('==================================');
-      console.log('Published DATA payload:');
-      console.log(`IMEI: ${dataPayload.IMEI}, TIMESTAMP: ${dataPayload.TIMESTAMP}`);
-      console.log(`FAULT CODE: ${dataPayload.FAULTCODE}, REMARK: ${dataPayload.REMARK}`);
-      console.log(`Power: ${dataPayload.POPKW1} kW, Voltage: ${dataPayload.POPV1} V`);
-      console.log(`Flow: ${dataPayload.POPFLW1}, RPM: ${dataPayload.CRPM}`);
-      console.log(`Location: ${dataPayload.CLAT}, ${dataPayload.CLONG}`);
-      console.log('==================================');
+      return;
     }
+    console.log('==================================');
+    console.log('Published TI Inverter DATA:', payload.IMEI, payload.TIMESTAMP);
+    console.log(`LOAD: ${payload.LOAD}, FT5: ${payload.FT5}, TEMP: ${payload.TEMP}°C`);
+    console.log(`PV: ${payload.DCV1}V / ${payload.DCI1}A / ${payload.DCKW1}kW`);
+    console.log(`Grid: ${payload.CGRIDVOL}V / ${payload.CGRIDCUR}A / ${payload.CGRIDPOW}kW / ${payload.CGRIDFREQ}Hz`);
+    console.log('==================================');
   });
 };
 
-// Start the simulator
 const startSimulator = () => {
   client.on('connect', () => {
-    console.log('Connected to MQTT broker');
-    console.log(`Using IMEI: ${IMEI}`);
-    console.log('Heartbeat topic:', HEARTBEAT_TOPIC);
-    console.log('Data topic:', DATA_TOPIC);
-    console.log('Fault codes to cycle through:', FAULT_CODES.join(', '));
+    console.log('Connected to MQTT broker:', CONFIG.brokerUrl);
+    console.log('IMEI:', CONFIG.imei);
+    console.log('Topics:', TOPICS);
     console.log('Starting simulation...\n');
-    
-    // Publish initial messages
-    // publishHeartbeat();
+
     publishData();
-    
-    // Set up intervals for continuous publishing
-    setInterval(publishHeartbeat, HEARTBEAT_INTERVAL_MS);
-    setInterval(publishData, DATA_INTERVAL_MS);
+    setInterval(publishHeartbeat, CONFIG.intervals.heartbeatMs);
+    setInterval(publishData, CONFIG.intervals.dataMs);
   });
 
-  client.on('error', (err) => {
-    console.error('MQTT connection error:', err);
-  });
-
-  client.on('close', () => {
-    console.log('Disconnected from MQTT broker');
-  });
+  client.on('error', (err) => console.error('MQTT connection error:', err));
+  client.on('close', () => console.log('Disconnected from MQTT broker'));
 };
 
-// Handle process termination
 process.on('SIGINT', () => {
   console.log('\nStopping simulator...');
   client.end();
   process.exit(0);
 });
 
-// Start the simulator
 startSimulator();

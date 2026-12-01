@@ -24,9 +24,12 @@ import MultilineChartIcon from '@mui/icons-material/MultilineChart';
 import { useRef } from "react";
 import dayjs from "dayjs";
 import axios from "axios";
-import { useMemo } from "react";
 import Highcharts from "highcharts";
-import HighchartsReact from "highcharts-react-official";
+import HighchartsReactImport from "highcharts-react-official";
+const HighchartsReact =
+    HighchartsReactImport?.default ??
+    HighchartsReactImport?.HighchartsReact ??
+    HighchartsReactImport;
 
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -150,94 +153,86 @@ export default function Managedata() {
     const lat = location?.lat || 22.691287;
     const lng = location?.lng || 75.787283;
 
-    const voltage = Number(latestData?.POPV1) || 0;
-    const current = Number(latestData?.POPI1) || 0;
-    const power = Number(latestData?.POPKW1) || 0;
-    const frequency = Number(latestData?.POPFREQ1) || 0;
-    const rpm = frequency ? Math.round(frequency * 30) : 0;
+    const voltage = Number(latestData?.CGRIDVOL) || 0;
+    const current = Number(latestData?.CGRIDCUR) || 0;
+    const power = Number(latestData?.CGRIDPOW) || 0;
+    const frequency = Number(latestData?.CGRIDFREQ) || 0;
+    const pvPower = Number(latestData?.DCKW1) || 0;
 
-
-
-    const rpmGaugeOptions = useMemo(() => ({
-        chart: {
-            type: "gauge",
-            height: 252,
-            backgroundColor: "transparent",
-        },
-        credits: {
-            enabled: false
-        },
-
-        title: {
-            text: "RPM",
-            style: {
-                fontSize: "14px",
-                fontWeight: "bold",
-                color: "#252525"
-            }
-        },
-
-        pane: {
-            startAngle: -90,
-            endAngle: 90,
-            center: ["50%", "80%"],
-            size: "100%",
-            background: null
-        },
-
-        yAxis: {
-            min: 0,
-            max: 6000,
-            tickInterval: 1000,
-            tickWidth: 2,
-            tickLength: 5,
-            tickColor: "#333",
-            minorTickWidth: 0,
-            lineWidth: 0,
-            labels: {
-                distance: 15,
-                style: {
-                    fontSize: "12px",
-                    color: "#333"
-                }
-            },
-            plotBands: [
-                { from: 0, to: 2500, color: "#4be94b", thickness: 20 },
-                { from: 2500, to: 4500, color: "#f5f51e", thickness: 20 },
-                { from: 4500, to: 6000, color: "#ff0000", thickness: 20 }
-            ]
-        },
-
-        series: [{
-            name: "RPM",
-            data: [rpm],
-
-            dial: {
-                radius: "85%",
-                backgroundColor: "#ff0000",
-                baseWidth: 6,
-                topWidth: 2
-            },
-
-            pivot: {
-                backgroundColor: "#ff0000",
-                radius: 4
-            },
-
-            dataLabels: {
-                borderWidth: 0,
-                y: 20,
-                style: {
-                    fontSize: "16px",
-                    fontWeight: "bold",
-                    color: "#2600fd"
-                },
-                formatter: function () {
-                    return `${Math.round(this.y)} RPM`;
-                }
-            }
-        }]
-    }), [rpm]);
+    // const rpm = frequency ? Math.round(frequency * 30) : 0;
+    // const rpmGaugeOptions = useMemo(() => ({
+    //     chart: {
+    //         type: "gauge",
+    //         height: 252,
+    //         backgroundColor: "transparent",
+    //     },
+    //     credits: {
+    //         enabled: false
+    //     },
+    //     title: {
+    //         text: "RPM",
+    //         style: {
+    //             fontSize: "14px",
+    //             fontWeight: "bold",
+    //             color: "#252525"
+    //         }
+    //     },
+    //     pane: {
+    //         startAngle: -90,
+    //         endAngle: 90,
+    //         center: ["50%", "80%"],
+    //         size: "100%",
+    //         background: null
+    //     },
+    //     yAxis: {
+    //         min: 0,
+    //         max: 6000,
+    //         tickInterval: 1000,
+    //         tickWidth: 2,
+    //         tickLength: 5,
+    //         tickColor: "#333",
+    //         minorTickWidth: 0,
+    //         lineWidth: 0,
+    //         labels: {
+    //             distance: 15,
+    //             style: {
+    //                 fontSize: "12px",
+    //                 color: "#333"
+    //             }
+    //         },
+    //         plotBands: [
+    //             { from: 0, to: 2500, color: "#4be94b", thickness: 20 },
+    //             { from: 2500, to: 4500, color: "#f5f51e", thickness: 20 },
+    //             { from: 4500, to: 6000, color: "#ff0000", thickness: 20 }
+    //         ]
+    //     },
+    //     series: [{
+    //         name: "RPM",
+    //         data: [rpm],
+    //         dial: {
+    //             radius: "85%",
+    //             backgroundColor: "#ff0000",
+    //             baseWidth: 6,
+    //             topWidth: 2
+    //         },
+    //         pivot: {
+    //             backgroundColor: "#ff0000",
+    //             radius: 4
+    //         },
+    //         dataLabels: {
+    //             borderWidth: 0,
+    //             y: 20,
+    //             style: {
+    //                 fontSize: "16px",
+    //                 fontWeight: "bold",
+    //                 color: "#2600fd"
+    //             },
+    //             formatter: function () {
+    //                 return `${Math.round(this.y)} RPM`;
+    //             }
+    //         }
+    //     }]
+    // }), [rpm]);
 
     const getRPMStyleGauge = (label, value, max, unit, color) => ({
         chart: {
@@ -334,12 +329,17 @@ export default function Managedata() {
     const allParameters = [
         { key: "pvVoltage", label: "PV Voltage (V)", color: "#ff0004" },
         { key: "pvCurrent", label: "PV Current (A)", color: "#0026ff" },
-        { key: "motorVoltage", label: "Motor Voltage (V)", color: "#00ff0d" },
-        { key: "motorCurrent", label: "Motor Current (A)", color: "#ff9900" },
-        { key: "frequency", label: "Motor Frequency (Hz)", color: "#d900ff" },
-        { key: "power", label: "Motor Power (kW)", color: "#30a313" },
-        { key: "rpm", label: "Motor RPM", color: "#00ffff" },
-        { key: "temp", label: "Temperature (°C)", color: "#663e3e" },
+        { key: "pvPower", label: "PV Power (kW)", color: "#ffa801" },
+        { key: "gridVoltage", label: "Grid Voltage (V)", color: "#00ff0d" },
+        { key: "gridCurrent", label: "Grid Current (A)", color: "#ff9900" },
+        { key: "gridFrequency", label: "Grid Frequency (Hz)", color: "#d900ff" },
+        { key: "gridPower", label: "Grid Power (kW)", color: "#30a313" },
+        { key: "temp", label: "Inverter Temp (°C)", color: "#663e3e" },
+        { key: "todayEnergy", label: "Today Generated Energy (kWh)", color: "#00bcd4" },
+        { key: "lifetimeEnergy", label: "Lifetime Generated Energy (kWh)", color: "#4caf50" },
+        { key: "monthlyEnergy", label: "Monthly Generated Energy (kWh)", color: "#10b981" },
+        { key: "todayRunHours", label: "Today Running Hour (Hr)", color: "#ff9800" },
+        { key: "lifetimeRunHours", label: "Lifetime Running Hours (Hr)", color: "#ffc107" },
     ];
 
     const [selectedParams, setSelectedParams] = useState(
@@ -409,14 +409,19 @@ export default function Managedata() {
                 return {
                     time: d.getTime(),
                     date: dayjs(p.TIMESTAMP).format("YYYY-MM-DD"),
-                    pvVoltage: Number(p.PDC1V1) || 0,
-                    pvCurrent: Number(p.PDC1I1) || 0,
-                    motorVoltage: Number(p.POPV1) || 0,
-                    motorCurrent: Number(p.POPI1) || 0,
-                    frequency: Number(p.POPFREQ1) || 0,
-                    power: Number(p.POPKW1) || 0,
-                    rpm: p.POPFREQ1 ? Number(p.POPFREQ1) * 30 : 0,
-                    temp: Number(p.CINVTEMP) || 0,
+                    pvVoltage: Number(p.DCV1) || 0,
+                    pvCurrent: Number(p.DCI1) || 0,
+                    pvPower: Number(p.DCKW1) || 0,
+                    gridVoltage: Number(p.CGRIDVOL) || 0,
+                    gridCurrent: Number(p.CGRIDCUR) || 0,
+                    gridFrequency: Number(p.CGRIDFREQ) || 0,
+                    gridPower: Number(p.CGRIDPOW) || 0,
+                    temp: Number(p.TEMP) || 0,
+                    todayEnergy: Number(p.TKWH) || 0,
+                    lifetimeEnergy: Number(p.LKWH) || 0,
+                    monthlyEnergy: Number(p.CMGENEN) || 0,
+                    todayRunHours: Number(p.TON) || 0,
+                    lifetimeRunHours: Number(p.LON) || 0,
                 };
             });
 
@@ -437,12 +442,17 @@ export default function Managedata() {
                             time: current.time + (60 * 60 * 1000),
                             pvVoltage: null,
                             pvCurrent: null,
-                            motorVoltage: null,
-                            motorCurrent: null,
-                            frequency: null,
-                            power: null,
-                            rpm: null,
+                            pvPower: null,
+                            gridVoltage: null,
+                            gridCurrent: null,
+                            gridFrequency: null,
+                            gridPower: null,
                             temp: null,
+                            todayEnergy: null,
+                            lifetimeEnergy: null,
+                            monthlyEnergy: null,
+                            todayRunHours: null,
+                            lifetimeRunHours: null,
                         });
                     }
                 }
@@ -465,43 +475,43 @@ export default function Managedata() {
     const cards = [
         { title: "Last Update", value: latestData?.TIMESTAMP ? dayjs(latestData.TIMESTAMP).format("DD-MM-YYYY HH:mm") : "-", icon: <AccessTime /> },
         {
-            title: "Serial No.",
-            value: latestData?.ASN_11 || "-",
+            title: "Device Serial No.",
+            value: latestData?.ASN_31 ?? "-",
             icon: <ConfirmationNumber />,
         },
         {
             title: "IMEI", value: latestData?.IMEI || "-", icon: <PhoneAndroid />,
         },
-        {
-            title: "Today Run Hours (H)",
-            value: latestData?.PDHR1 || "-",
-            icon: <Schedule />,
-        },
-        {
-            title: "Today Water Discharge (Liter)",
-            value: latestData?.POPDWD1 || "-",
-            icon: <Water />,
-        },
-        {
-            title: "Today Generated Energy (kWh)",
-            value: latestData?.PDKWH1 || "-",
-            icon: <Bolt />,
-        },
-        {
-            title: "Cumulative Run Hours (H)",
-            value: latestData?.PTOTHR1 || "-",
-            icon: <Speed />,
-        },
-        {
-            title: "Total Water Discharge (Liter)",
-            value: latestData?.POPTOTWD1 || "-",
-            icon: <Opacity />,
-        },
-        {
-            title: "Cumulative Generated Energy (kWh)",
-            value: latestData?.PTOTKWH1 || "-",
-            icon: <ElectricBolt />,
-        },
+        // {
+        //     title: "Today On Time (Hr)",
+        //     value: latestData?.TON ?? "-",
+        //     icon: <Schedule />,
+        // },
+        // {
+        //     title: "Monthly Generated Energy (kWh)",
+        //     value: latestData?.CMGENEN ?? "-",
+        //     icon: <Water />,
+        // },
+        // {
+        //     title: "Today Generated Energy (kWh)",
+        //     value: latestData?.TKWH ?? "-",
+        //     icon: <Bolt />,
+        // },
+        // {
+        //     title: "Lifetime Running Hours (Hr)",
+        //     value: latestData?.LON ?? "-",
+        //     icon: <Speed />,
+        // },
+        // {
+        //     title: "PV Power (kW)",
+        //     value: latestData?.DCKW1 ?? "-",
+        //     icon: <Opacity />,
+        // },
+        // {
+        //     title: "Lifetime Generated Energy (kWh)",
+        //     value: latestData?.LKWH ?? "-",
+        //     icon: <ElectricBolt />,
+        // },
     ];
 
     // const [startDate] = useState(dayjs());
@@ -592,13 +602,13 @@ export default function Managedata() {
         tooltip: { shared: true },
         series: [
             {
-                name: "Cumulative Generated Energy (kWh)",
-                data: [Number(latestData?.PTOTKWH1) || 0],
+                name: "Lifetime Generated Energy (kWh)",
+                data: [Number(latestData?.LKWH) || 0],
                 color: "#00e676"
             },
             {
-                name: "Cumulative Run Hours",
-                data: [Number(latestData?.PTOTHR1) || 0],
+                name: "Lifetime Running Hours (Hr)",
+                data: [Number(latestData?.LON) || 0],
                 color: "#ff9800"
             },
         ],
@@ -745,7 +755,7 @@ export default function Managedata() {
                 }}
             >
                 <Typography fontWeight="bold" mb={8} >
-                    Motor Parameters
+                    Inverter Parameters
                 </Typography>
 
                 <Grid container spacing={3} justifyContent="center" alignItems="center" >
@@ -753,31 +763,31 @@ export default function Managedata() {
                         <Grid item xs={6} md={2.4}>
                             <HighchartsReact
                                 highcharts={Highcharts}
-                                options={getRPMStyleGauge("Voltage", voltage, 600, "V", "#00aeff")}
+                                options={getRPMStyleGauge("Grid Voltage", voltage, 600, "V", "#00aeff")}
                             />
                         </Grid>
                         <Grid item xs={6} md={2.4}>
                             <HighchartsReact
                                 highcharts={Highcharts}
-                                options={getRPMStyleGauge("Current", current, 40, "A", "#ff8800")}
+                                options={getRPMStyleGauge("Grid Current", current, 40, "A", "#ff8800")}
                             />
                         </Grid>
                         <Grid item xs={6} md={2.4}>
                             <HighchartsReact
                                 highcharts={Highcharts}
-                                options={getRPMStyleGauge("Power", power, 20, "kW", "#6d54fc")}
+                                options={getRPMStyleGauge("Grid Power", power, 20, "kW", "#6d54fc")}
                             />
                         </Grid>
                         <Grid item xs={6} md={2.4}>
                             <HighchartsReact
                                 highcharts={Highcharts}
-                                options={getRPMStyleGauge("Frequency", frequency, 200, "Hz", "#e040fb")}
+                                options={getRPMStyleGauge("Grid Frequency", frequency, 100, "Hz", "#e040fb")}
                             />
                         </Grid>
                         <Grid item xs={6} md={2.4}>
                             <HighchartsReact
                                 highcharts={Highcharts}
-                                options={rpmGaugeOptions}
+                                options={getRPMStyleGauge("PV Power", pvPower, 15, "kW", "#ffa801")}
                             />
                         </Grid>
                     </Grid>
@@ -912,13 +922,13 @@ export default function Managedata() {
                     </Card>
                 </Grid>
 
-                <Grid item xs={12} md={4}>
+                {/* <Grid item xs={12} md={4}>
                     <Card sx={{ p: 2, borderRadius: 1 }}>
                         <Typography fontWeight="bold" display="flex" justifyContent="space-between">
                             Location
 
 
-                            {/* MAP TYPE BUTTON */}
+
                             <Box display="flex" gap={1} mb={1}>
                                 <Button
                                     size="small"
@@ -955,7 +965,7 @@ export default function Managedata() {
                                     <Popup>
                                         {placeName ? placeName : "Fetching location..."} <br />
                                         IMEI: {imei} <br />
-                                        Serial No: {latestData?.ASN_11}
+                                        Serial No: {latestData?.ASN_31}
                                     </Popup>
                                 </Marker>
                             </MapContainer>
@@ -963,7 +973,7 @@ export default function Managedata() {
                             <Typography>No Location Data</Typography>
                         )}
                     </Card>
-                </Grid>
+                </Grid> */}
             </Grid>
         </Box>
     );

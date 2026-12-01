@@ -4132,6 +4132,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   Easing,
+  Modal,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -5625,14 +5626,24 @@ const HouseHero = ({ d, width }: { d: InverterData; width: number }) => {
       />
 
       {/* top badges */}
-      <View style={styles.liveBadge}>
+      <View
+        style={[
+          styles.liveBadge,
+          {
+            backgroundColor: d.online ? "#16a34a" : "#dc2626",
+            borderColor: d.online ? "#bbf7d0" : "#fecaca",
+          },
+        ]}
+      >
         <View
           style={[
             styles.liveDot,
-            { backgroundColor: d.online ? "#22c55e" : C.red },
+            { backgroundColor: "#ffffff" },
           ]}
         />
-        <Text style={styles.badgeText}>{d.online ? "Live" : "Offline"}</Text>
+        <Text style={styles.liveBadgeText}>
+          {d.online ? "LIVE" : "OFFLINE"}
+        </Text>
       </View>
       <View style={styles.greenBadge}>
         <MaterialIcons name="eco" size={13} color={C.green} />
@@ -5823,6 +5834,41 @@ const TodayChart = ({
   );
 };
 
+/* ================= FAULT 5 MAP ================= */
+const FAULT5_MAP: Record<number, string> = {
+  1: "DC_BUS_OV_FAULT",
+  2: "PV_UV_FAULT",
+  4: "PV_OV_FAULT",
+  8: "PV_OC_FAULT",
+  16: "GRID_OVER_VOLTAGE_FAULT",
+  32: "GRID_OVER_CURRENT_FAULT",
+  64: "GRID_UV_FAULT",
+  128: "GRID_OVER_FREQ_FAULT",
+  256: "GRID_UNDER_FREQ_FAULT",
+  512: "GRID_ERROR",
+  1024: "EARTH_LKG_FAULT",
+  2048: "OVER_TEMP_FAULT",
+  4096: "PVGFD_DETECTION_FAULT",
+  8192: "ISLANDING_DETECTION_FAULT",
+  16384: "ISLANDING_FREQ_FAULT",
+  32768: "ISLANDING_ENVELOPE_FAULT",
+  65536: "ISLANDING_NORMAL_FAULT",
+  131072: "GRID_PHASE_ERROR_FAULT",
+  262144: "GRID_RELAY_FLT_FAULT",
+  524288: "PLL_LOCK_FAILURE_FAULT",
+  1048576: "OUTPUT_HIGH_INRUSH_FLT",
+  2097152: "OUTPUT_SC_FLT",
+};
+
+const getFault5Message = (code: number) => {
+  if (!code) return "No Active Fault";
+  const active = Object.keys(FAULT5_MAP)
+    .map(Number)
+    .filter((bit) => (code & bit) === bit)
+    .map((bit) => FAULT5_MAP[bit]);
+  return active.length ? active.join(", ") : `Fault Code ${code}`;
+};
+
 /* ================= SCREEN ================= */
 export default function HybridInverterDashboardV4() {
   const insets = useSafeAreaInsets();
@@ -5833,6 +5879,7 @@ export default function HybridInverterDashboardV4() {
   // live data: API (history) + WebSocket (MQTT)
   const data = useInverterData(imei);
   const [history, setHistory] = useState<any[]>([]);
+  const [notifOpen, setNotifOpen] = useState(false);
   console.log("data::", data);
   const cardW = width - 32;
 
@@ -5875,10 +5922,79 @@ export default function HybridInverterDashboardV4() {
             </Text>
           </View>
         </View>
-        <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-          <MaterialIcons name="logout" size={20} color="#ffffff" />
-        </TouchableOpacity>
+        <View style={styles.headerRight}>
+          <TouchableOpacity
+            style={styles.notifBtn}
+            onPress={() => setNotifOpen(true)}
+          >
+            <MaterialIcons
+              name={data.faultCode5 ? "notifications-active" : "notifications-none"}
+              size={22}
+              color={data.faultCode5 ? C.red : C.text}
+            />
+            {data.faultCode5 > 0 && (
+              <View style={styles.notifDot}>
+                <Text style={styles.notifDotText}>!</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
+            <MaterialIcons name="logout" size={20} color="#ffffff" />
+          </TouchableOpacity>
+        </View>
       </View>
+
+      <Modal
+        visible={notifOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setNotifOpen(false)}
+      >
+        <TouchableOpacity
+          style={styles.notifOverlay}
+          activeOpacity={1}
+          onPress={() => setNotifOpen(false)}
+        >
+          <View style={styles.notifModal}>
+            <View style={styles.notifModalHeader}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <MaterialIcons
+                  name={data.faultCode5 ? "warning" : "check-circle"}
+                  size={20}
+                  color={data.faultCode5 ? C.red : "#16a34a"}
+                />
+                <Text style={styles.notifModalTitle}>Fault Code 5</Text>
+              </View>
+              <TouchableOpacity onPress={() => setNotifOpen(false)}>
+                <MaterialIcons name="close" size={20} color={C.sub} />
+              </TouchableOpacity>
+            </View>
+
+            <View
+              style={[
+                styles.notifBody,
+                {
+                  backgroundColor: data.faultCode5 ? "#fef2f2" : "#f0fdf4",
+                  borderColor: data.faultCode5 ? "#fecaca" : "#bbf7d0",
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.notifCode,
+                  { color: data.faultCode5 ? C.red : "#15803d" },
+                ]}
+              >
+                Code: {data.faultCode5}
+              </Text>
+              <Text style={styles.notifMsg}>
+                {getFault5Message(data.faultCode5)}
+              </Text>
+              <Text style={styles.notifTime}>Last update: {updated}</Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </Modal>
 
       <ScrollView
         contentContainerStyle={[
@@ -5942,6 +6058,60 @@ const styles = StyleSheet.create({
   headerLeft: { flexDirection: "row", alignItems: "center" },
   headerTitle: { fontSize: 20, fontWeight: "900", color: C.text },
   headerSub: { fontSize: 11, color: C.sub, marginTop: 1 },
+  headerRight: { flexDirection: "row", alignItems: "center", gap: 10 },
+  notifBtn: {
+    position: "relative",
+    backgroundColor: "#f1f5f9",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+  },
+  notifDot: {
+    position: "absolute",
+    top: -4,
+    right: -4,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: C.red,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 3,
+  },
+  notifDotText: { color: "#ffffff", fontSize: 10, fontWeight: "900" },
+  notifOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(15, 23, 42, 0.35)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  notifModal: {
+    width: "100%",
+    maxWidth: 360,
+    backgroundColor: "#ffffff",
+    borderRadius: 18,
+    padding: 16,
+    ...shadow,
+  },
+  notifModalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  notifModalTitle: { fontSize: 16, fontWeight: "900", color: C.text },
+  notifBody: {
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 12,
+    gap: 4,
+  },
+  notifCode: { fontSize: 14, fontWeight: "900" },
+  notifMsg: { fontSize: 13, fontWeight: "700", color: C.text },
+  notifTime: { fontSize: 11, color: C.sub, marginTop: 4 },
   logoutBtn: {
     backgroundColor: C.red,
     paddingHorizontal: 10,
@@ -6012,12 +6182,23 @@ const styles = StyleSheet.create({
     left: 12,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.92)",
-    borderRadius: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    shadowColor: "#0f172a",
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 6,
   },
-  liveDot: { width: 7, height: 7, borderRadius: 4, marginRight: 5 },
+  liveDot: { width: 9, height: 9, borderRadius: 5, marginRight: 6 },
+  liveBadgeText: {
+    fontSize: 13,
+    fontWeight: "900",
+    color: "#ffffff",
+    letterSpacing: 0.6,
+  },
   greenBadge: {
     position: "absolute",
     top: 12,

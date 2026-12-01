@@ -148,20 +148,37 @@ const FaultyDevicesPage = () => {
   };
 
   const getFaultDescription = (code) => {
+    const num = Number(code);
+    if (!num) return "No Fault";
     const faultDescriptions = {
-      1: "DC Bus Over Voltage",
-      2: "DC Bus Under Voltage",
-      4: "VFD Over Temperature",
-      8: "Output Over Voltage",
-      16: "Output Overload",
-      32: "Output Short Circuit",
-      64: "Load Dry Run",
-      128: "Input Unbalance",
-      256: "VFD Output Open Fault",
-      512: "Output High InRush",
-      1024: "Low Power"
+      1: "DC_BUS_OV_FAULT",
+      2: "PV_UV_FAULT",
+      4: "PV_OV_FAULT",
+      8: "PV_OC_FAULT",
+      16: "GRID_OVER_VOLTAGE_FAULT",
+      32: "GRID_OVER_CURRENT_FAULT",
+      64: "GRID_UV_FAULT",
+      128: "GRID_OVER_FREQ_FAULT",
+      256: "GRID_UNDER_FREQ_FAULT",
+      512: "GRID_ERROR",
+      1024: "EARTH_LKG_FAULT",
+      2048: "OVER_TEMP_FAULT",
+      4096: "PVGFD_DETECTION_FAULT",
+      8192: "ISLANDING_DETECTION_FAULT",
+      16384: "ISLANDING_FREQ_FAULT",
+      32768: "ISLANDING_ENVELOPE_FAULT",
+      65536: "ISLANDING_NORMAL_FAULT",
+      131072: "GRID_PHASE_ERROR_FAULT",
+      262144: "GRID_RELAY_FLT_FAULT",
+      524288: "PLL_LOCK_FAILURE_FAULT",
+      1048576: "OUTPUT_HIGH_INRUSH_FLT",
+      2097152: "OUTPUT_SC_FLT",
     };
-    return faultDescriptions[code] || "Unknown Fault Code";
+    const active = Object.keys(faultDescriptions)
+      .map(Number)
+      .filter((bit) => (num & bit) === bit)
+      .map((bit) => faultDescriptions[bit]);
+    return active.length ? active.join(", ") : "Unknown Fault Code";
   };
 
   const handleExport = () => {

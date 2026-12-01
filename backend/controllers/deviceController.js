@@ -3199,8 +3199,8 @@ export const getDashboardSummary = async (req, res) => {
       const diff = now - lastTime;
 
       // Faulty device
-      if (Number(device?.lastData?.FAULTCODE) !== 0 &&
-        device?.lastData?.FAULTCODE !== undefined) {
+      const faultCode = device?.lastData?.FT5 ?? device?.lastData?.FAULTCODE;
+      if (Number(faultCode) !== 0 && faultCode !== undefined) {
         faulty++;
       }
 

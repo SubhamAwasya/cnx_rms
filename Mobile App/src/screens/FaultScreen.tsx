@@ -16,37 +16,43 @@ import api from '../services/api';
 import { useRouter } from 'expo-router';
 
 /* ================= FAULT MAP ================= */
-const FAULT_MAP: Record<string | number, string> = {
-  // Legacy / bitmask codes
-  1: 'DC Bus Over Voltage',
-  2: 'DC Bus Under Voltage',
-  4: 'VFD Over Temperature',
-  8: 'Output Over Voltage',
-  16: 'Output Overload',
-  32: 'Output Short Circuit',
-  64: 'Load Dry Run',
-  128: 'Input Unbalance',
-  256: 'Output Open',
-  512: 'High Inrush Current',
-  1024: 'Low Power',
-
-  // TI Inverter Fault labels/codes
-  FT1: 'Fault 1',
-  FT2: 'Fault 2',
-  FT3: 'Fault 3',
-  FT4: 'Fault 4',
-  FT5: 'Fault 5',
+const FAULT_MAP: Record<number, string> = {
+  1: 'DC_BUS_OV_FAULT',
+  2: 'PV_UV_FAULT',
+  4: 'PV_OV_FAULT',
+  8: 'PV_OC_FAULT',
+  16: 'GRID_OVER_VOLTAGE_FAULT',
+  32: 'GRID_OVER_CURRENT_FAULT',
+  64: 'GRID_UV_FAULT',
+  128: 'GRID_OVER_FREQ_FAULT',
+  256: 'GRID_UNDER_FREQ_FAULT',
+  512: 'GRID_ERROR',
+  1024: 'EARTH_LKG_FAULT',
+  2048: 'OVER_TEMP_FAULT',
+  4096: 'PVGFD_DETECTION_FAULT',
+  8192: 'ISLANDING_DETECTION_FAULT',
+  16384: 'ISLANDING_FREQ_FAULT',
+  32768: 'ISLANDING_ENVELOPE_FAULT',
+  65536: 'ISLANDING_NORMAL_FAULT',
+  131072: 'GRID_PHASE_ERROR_FAULT',
+  262144: 'GRID_RELAY_FLT_FAULT',
+  524288: 'PLL_LOCK_FAILURE_FAULT',
+  1048576: 'OUTPUT_HIGH_INRUSH_FLT',
+  2097152: 'OUTPUT_SC_FLT',
 };
 
 const getFaultDescription = (code?: string | number) => {
   if (code === undefined || code === null) return 'Unknown Fault';
-  const str = String(code).trim();
-  const num = Number(code);
-  return (
-    FAULT_MAP[str] ||
-    (!isNaN(num) ? FAULT_MAP[num] : undefined) ||
-    `Fault ${str}`
-  );
+  const str = String(code).replace(/^FT5:\s*/i, '').trim();
+  const num = Number(str);
+  if (!isNaN(num) && num > 0) {
+    const active = Object.keys(FAULT_MAP)
+      .map(Number)
+      .filter((bit) => (num & bit) === bit)
+      .map((bit) => FAULT_MAP[bit]);
+    if (active.length) return active.join(', ');
+  }
+  return `Fault ${str}`;
 };
 
 const isSameFault = (a: any, b: any) =>
@@ -135,30 +141,15 @@ export default function FaultScreen() {
       const payload = data?.payload ?? data;
       const list: Array<string | number> = [];
 
-      // Check TI Inverter FT1..FT5 keys
-      ['FT1', 'FT2', 'FT3', 'FT4', 'FT5'].forEach((key) => {
-        const val = payload?.[key] ?? payload?.[key.toLowerCase()];
-        if (
-          val !== undefined &&
-          val !== null &&
-          String(val).trim() !== '' &&
-          String(val).trim() !== '0' &&
-          String(val).trim() !== '0.00'
-        ) {
-          list.push(`${key}: ${String(val).trim()}`);
-        }
-      });
-
-      // Fallback to legacy FAULTCODE / CFLTBIT if no FT faults found
-      if (list.length === 0) {
-        const legacyCode =
-          data?.FAULTCODE ??
-          payload?.CFLTBIT ??
-          payload?.FAULTCODE ??
-          payload?.faultCode;
-        if (legacyCode && Number(legacyCode) !== 0) {
-          list.push(Number(legacyCode));
-        }
+      // Only check TI Inverter FT5 key
+      const val = payload?.FT5 ?? payload?.ft5;
+      if (
+        val !== undefined &&
+        val !== null &&
+        String(val).trim() !== '' &&
+        Number(val) !== 0
+      ) {
+        list.push(Number(val));
       }
 
       return {
@@ -279,7 +270,7 @@ export default function FaultScreen() {
       </View>
 
       {/* FAULT RESET */}
-      <View style={styles.resetWrap}>
+      {/* <View style={styles.resetWrap}>
         <TouchableOpacity
           style={[
             styles.resetBtn,
@@ -293,7 +284,7 @@ export default function FaultScreen() {
             {resetting ? 'RESETTING...' : 'RESET FAULT'}
           </Text>
         </TouchableOpacity>
-      </View>
+      </View> */}
 
       {/* LIST */}
       <ScrollView

@@ -5285,6 +5285,7 @@ export default class MQTTConsumer {
         imei,
         // status: payload.ONLINE === 1 ? 'online' : 'offline',
         status: Number(payload.ONLINE) === 1 ? 'online' : 'offline',
+        load: payload.LOAD,
 
         colorStatus,
         location: loc ?? null,
@@ -5626,11 +5627,7 @@ export default class MQTTConsumer {
       // --- STEP 2: Check inverter fault values ---
 
       const inverterFaults = [
-        { key: 'IFT11', raw: payload.IFT11 },
-        { key: 'IFT21', raw: payload.IFT21 },
-        { key: 'IFT31', raw: payload.IFT31 },
-        { key: 'IFT41', raw: payload.IFT41 },
-        { key: 'IFT51', raw: payload.IFT51 }
+        { key: 'FT5', raw: payload.FT5 }
       ];
 
       // Only evaluate fields that are actually present and numeric
@@ -5647,7 +5644,7 @@ export default class MQTTConsumer {
         }));
 
       // Non-zero means fault; zero means no fault
-      const activeFaults = inverterFaults.filter(
+      const activeFaults = validFaults.filter(
         fault => fault.value !== 0
       );
 
@@ -5729,7 +5726,8 @@ export default class MQTTConsumer {
               ikva1: safeNumber(payload.IKVA1),
               ikvar1: safeNumber(payload.IKVAR1),
 
-              // Keep FAULTCODE for compatibility
+              // Keep FAULTCODE & ft5 for compatibility
+              ft5: activeFaults[0].value,
               FAULTCODE: activeFaults[0].value,
 
               location: loc
@@ -5747,6 +5745,11 @@ export default class MQTTConsumer {
             });
 
             const createdFault = await faultyDoc.save();
+
+            this.wsService.broadcast('pump-fault-data', {
+              imei,
+              faults: [createdFault],
+            });
 
             console.log(
               'Created inverter FaultyDeviceData',
