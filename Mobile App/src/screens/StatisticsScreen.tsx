@@ -1023,15 +1023,6 @@ export default function StatisticsScreen() {
             unit="kWh"
           />
         </View>
-        <View style={styles.row}>
-          <StatCard
-            icon="energy-savings-leaf"
-            tint={C.battery}
-            title="Monthly Energy"
-            value={fmtNum(stats?.CMGENEN, 2)}
-            unit="kWh"
-          />
-        </View>
 
         <SectionTitle color={C.load} title="Run Hours" />
         <View style={styles.row}>
@@ -1051,7 +1042,7 @@ export default function StatisticsScreen() {
           />
         </View>
 
-        <SectionTitle color={C.solar} title="PV Parameters" />
+        <SectionTitle color={C.grid} title="Electronics Parameters" />
         <View style={styles.row}>
           <StatCard
             icon="bolt"
@@ -1061,10 +1052,26 @@ export default function StatisticsScreen() {
             unit="kW"
           />
           <StatCard
+            icon="power"
+            tint={C.grid}
+            title="Grid Power"
+            value={fmtNum(stats?.CGRIDPOW, 2)}
+            unit="kW"
+          />
+        </View>
+        <View style={styles.row}>
+          <StatCard
             icon="flash-on"
             tint={C.deep}
             title="PV Voltage"
             value={fmtNum(stats?.DCV1, 2)}
+            unit="V"
+          />
+          <StatCard
+            icon="electrical-services"
+            tint={C.deep}
+            title="Grid Voltage"
+            value={fmtNum(stats?.CGRIDVOL, 2)}
             unit="V"
           />
         </View>
@@ -1077,38 +1084,20 @@ export default function StatisticsScreen() {
             unit="A"
           />
           <StatCard
-            icon="device-thermostat"
-            tint={C.solar}
-            title="Inverter Temp"
-            value={fmtNum(stats?.TEMP, 2)}
-            unit="°C"
-          />
-        </View>
-
-        <SectionTitle color={C.grid} title="Grid Parameters" />
-        <View style={styles.row}>
-          <StatCard
-            icon="power"
-            tint={C.grid}
-            title="Grid Power"
-            value={fmtNum(stats?.CGRIDPOW, 2)}
-            unit="kW"
-          />
-          <StatCard
-            icon="electrical-services"
-            tint={C.deep}
-            title="Grid Voltage"
-            value={fmtNum(stats?.CGRIDVOL, 2)}
-            unit="V"
-          />
-        </View>
-        <View style={styles.row}>
-          <StatCard
             icon="flash-on"
             tint={C.load}
             title="Grid Current"
             value={fmtNum(stats?.CGRIDCUR, 2)}
             unit="A"
+          />
+        </View>
+        <View style={styles.row}>
+          <StatCard
+            icon="device-thermostat"
+            tint={C.solar}
+            title="Inverter Temp"
+            value={fmtNum(stats?.TEMP, 2)}
+            unit="°C"
           />
           <StatCard
             icon="speed"
@@ -1116,6 +1105,15 @@ export default function StatisticsScreen() {
             title="Grid Frequency"
             value={fmtNum(stats?.CGRIDFREQ, 2)}
             unit="Hz"
+          />
+        </View>
+        <View style={styles.row}>
+          <StatCard
+            icon="energy-savings-leaf"
+            tint={C.battery}
+            title="Monthly Energy"
+            value={fmtNum(stats?.CMGENEN, 2)}
+            unit="kWh"
           />
         </View>
         <StatisticsChart history={history} />
