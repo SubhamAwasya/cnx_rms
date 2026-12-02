@@ -5910,13 +5910,15 @@ export default function HybridInverterDashboardV4() {
     router.replace("/(Auth)/login");
   };
 
-  const serialNo =
-    history[0]?.serialNo ??
-    history[0]?.payload?.serialNo ??
-    history[0]?.payload?.ASN_31 ??
-    history[0]?.payload?.SERIALNO ??
-    history[0]?.payload?.SRNO ??
-    null;
+  const latestPayload = history[0]?.payload ?? history[0];
+  const historyTodayKwh = Number.isFinite(Number(latestPayload?.TKWH))
+    ? Number(latestPayload.TKWH)
+    : 0;
+  const historyTotalKwh = Number.isFinite(Number(latestPayload?.LKWH))
+    ? Number(latestPayload.LKWH)
+    : 0;
+
+  const serialNo = latestPayload?.ASN_31 ?? null;
 
   const updated = data.timestamp
     ? new Date(data.timestamp).toLocaleString("en-IN", {
@@ -6036,14 +6038,14 @@ export default function HybridInverterDashboardV4() {
             icon="wb-sunny"
             tint={C.orange}
             title="Today energy"
-            value={data.todayKwh.toFixed(1)}
+            value={historyTodayKwh.toFixed(1)}
             unit="kWh"
           />
           <EnergyCard
             icon="bolt"
             tint={C.blue}
             title="Total energy"
-            value={data.totalKwh.toLocaleString("en-IN")}
+            value={historyTotalKwh.toLocaleString("en-IN")}
             unit="kWh"
           />
         </View>

@@ -1027,13 +1027,7 @@ export default function StatisticsScreen() {
 
   const live = !!stats?.timestamp;
 
-  const serialNo =
-    history[0]?.serialNo ??
-    history[0]?.payload?.serialNo ??
-    history[0]?.payload?.ASN_31 ??
-    history[0]?.payload?.SERIALNO ??
-    history[0]?.payload?.SRNO ??
-    null;
+  const serialNo = (history[0]?.payload ?? history[0])?.ASN_31 ?? null;
 
   return (
     <View style={styles.root}>
