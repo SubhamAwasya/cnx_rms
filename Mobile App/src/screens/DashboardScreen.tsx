@@ -4198,12 +4198,12 @@ const PATHS: Record<"solarInv" | "invGrid", Pt[]> = {
     [268, 314],
     [215, 314],
     [215, 446],
-    [266, 446],
-    [266, 435],
+    [261, 446],
+    [261, 431],
   ],
   invGrid: [
-    [278, 435],
-    [278, 452],
+    [293, 441],
+    [293, 452],
     [355, 452],
     [355, 336],
     [399, 336],
@@ -4773,79 +4773,94 @@ const InverterArt = ({
         opacity={0.22}
       />
 
-      {/* bottom connectors (behind lower lip) */}
-      {/* Yellow collar + Red DC isolator switch (left, x ~ 240) */}
+      {/* bottom connectors (reference: red cap, small black MC4, stepped black AC gland) */}
+      {/* Red DC cap (left) */}
       <Rect
-        x={fx(0.08)}
+        x={fx(0.21)}
         y={y + h - 2}
-        width={19}
+        width={6}
         height={7}
-        rx={2.5}
-        fill="#eab308"
-        stroke="#ca8a04"
-        strokeWidth={0.6}
-      />
-      <Rect
-        x={fx(0.12)}
-        y={y + h + 3}
-        width={14}
-        height={7.5}
-        rx={2}
+        rx={1.8}
         fill="#dc2626"
-        stroke="#991b1b"
-        strokeWidth={0.5}
+      />
+      <Rect
+        x={fx(0.215)}
+        y={y + h + 3.5}
+        width={5}
+        height={2}
+        rx={1}
+        fill="#991b1b"
       />
 
-      {/* Two black MC4 PV connectors (center) */}
-      {[0.44, 0.56].map((pos) => (
-        <G key={pos}>
-          <Rect
-            x={fx(pos)}
-            y={y + h - 2}
-            width={5}
-            height={11}
-            rx={1.2}
-            fill="#1f2937"
-          />
-          <Rect
-            x={fx(pos) + 1}
-            y={y + h + 8}
-            width={3}
-            height={3}
-            rx={0.8}
-            fill="#111827"
-          />
-        </G>
-      ))}
-
-      {/* Large black AC waterproof gland connector (right, x ~ 300) */}
+      {/* Small black MC4 connector (center-left, yellow wire at x=261, y=431) */}
       <Rect
-        x={fx(0.72)}
+        x={fx(0.39)}
         y={y + h - 2}
-        width={15}
-        height={6}
-        rx={1.5}
+        width={6}
+        height={4}
         fill="#1f2937"
       />
       <Rect
-        x={fx(0.735)}
-        y={y + h + 3}
-        width={12}
-        height={15}
-        rx={2}
+        x={fx(0.385)}
+        y={y + h + 1.5}
+        width={7}
+        height={3}
+        rx={0.8}
+        fill="#374151"
+      />
+      <Rect
+        x={fx(0.395)}
+        y={y + h + 4.5}
+        width={5}
+        height={2.5}
+        rx={0.8}
         fill="#111827"
       />
-      {[5, 9, 13].map((o) => (
+
+      {/* Stepped black AC waterproof gland (right, blue wire at x=293, y=441) */}
+      <Rect
+        x={fx(0.67)}
+        y={y + h - 2}
+        width={14}
+        height={4.5}
+        rx={1}
+        fill="#1f2937"
+      />
+      <Rect
+        x={fx(0.68)}
+        y={y + h + 2.5}
+        width={12}
+        height={7}
+        rx={1}
+        fill="#374151"
+      />
+      {[4.5, 7].map((o) => (
         <Line
           key={o}
-          x1={fx(0.735) + 1.5}
+          x1={fx(0.68) + 1.5}
           y1={y + h + o}
-          x2={fx(0.735) + 10.5}
+          x2={fx(0.68) + 10.5}
           y2={y + h + o}
-          stroke="#374151"
-          strokeWidth={1.1}
+          stroke="#1f2937"
+          strokeWidth={0.9}
         />
       ))}
+      <Rect
+        x={fx(0.695)}
+        y={y + h + 9.5}
+        width={9}
+        height={5}
+        rx={0.8}
+        fill="#1f2937"
+      />
+      <Rect
+        x={fx(0.70)}
+        y={y + h + 14.5}
+        width={8}
+        height={3}
+        rx={1}
+        fill="#111827"
+      />
 
       {/* matte-white inverter housing */}
       <Rect
